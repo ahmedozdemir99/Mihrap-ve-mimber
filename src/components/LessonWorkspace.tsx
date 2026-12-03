@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
+  Mic,
   NotebookPen,
   RotateCcw,
   Trash2,
@@ -25,6 +26,8 @@ interface LessonWorkspaceProps {
   moduleData: ModuleData;
   activeCardIndex: number;
   mobileView: 'list' | 'card';
+  initialTab: StudyTab;
+  onOpenRehearsal: (tab: 'arapca' | 'prova') => void;
   completed: Record<string, boolean>;
   practiceChecks: Record<string, boolean>;
   lessonNotes: Record<string, string>;
@@ -66,6 +69,8 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
   moduleData,
   activeCardIndex,
   mobileView,
+  initialTab,
+  onOpenRehearsal,
   completed,
   practiceChecks,
   lessonNotes,
@@ -78,7 +83,7 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
   onUpdateNote,
   onJumpToModule,
 }) => {
-  const [tab, setTab] = useState<StudyTab>('anlatim');
+  const [tab, setTab] = useState<StudyTab>(initialTab);
   const [arabicSize, setArabicSize] = useState<ArabicSize>('md');
   const [hideTranslit, setHideTranslit] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -514,7 +519,7 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
                         Türkçe harfler Arapça mahreçlerin tam karşılığını vermez; doğru telaffuz ve tecvid için harekeli Arapça metni ehil bir hocaya dinleterek çalışın.
                       </p>
 
-                      <VoiceRecorderPractice key={card.id} />
+                      <VoiceRecorderPractice key={card.id} onOpenRehearsal={() => onOpenRehearsal('arapca')} />
                     </>
                   ) : (
                     <div className="rounded-xl border border-[#E5DEC9] bg-[#FAF7F0] p-5 space-y-3">
@@ -537,6 +542,14 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
               {/* TAB 3: UYGULAMA / PROVA */}
               {effectiveTab === 'prova' && (
                 <div className="space-y-4">
+                  <button
+                    type="button"
+                    onClick={() => onOpenRehearsal('prova')}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#D4CBB4] bg-[#FAF7F0] px-3.5 py-2 text-sm font-semibold text-[#064E3B] hover:bg-[#EFE9DA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064E3B]"
+                  >
+                    <Mic className="h-4 w-4" aria-hidden="true" />
+                    Prova Masası
+                  </button>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-xs text-[#645C52]">
                       Her adımı çalıştıktan sonra işaretleyin. İlerleme cihazınızda otomatik saklanır.

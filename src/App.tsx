@@ -8,6 +8,7 @@ import {
   Download,
   Headphones,
   Layers,
+  Mic,
   Search,
   NotebookPen,
   X,
@@ -25,8 +26,10 @@ import { PRAYER_LESSONS } from './data/memorizationPrayers';
 import { JOURNEY_FINAL_ID, JOURNEY_REVIEW_LESSONS, LEGACY_HATIM_ID, reviewCompletionId } from './data/memorizationJourney';
 import { MemorizationView } from './components/MemorizationView';
 import { BadgesSection } from './components/BadgesSection';
+import { RehearsalDesk } from './components/RehearsalDesk';
+import type { RehearsalType } from './storage/rehearsals';
 
-type AppView = 'home' | 'course' | 'audio' | 'quiz' | 'sources' | 'backup' | 'memorization';
+type AppView = 'home' | 'course' | 'audio' | 'quiz' | 'sources' | 'backup' | 'memorization' | 'rehearsal';
 
 const PROGRESS_STORAGE_KEY = 'mihrapPremiumProgressV1';
 const PRACTICE_STORAGE_KEY = 'mihrapPremiumPracticeV1';
@@ -55,6 +58,8 @@ const EMPTY_QUIZ_STATS: QuizStats = {
   passedModules: [],
 };
 
+const HOME_SHORTCUT_CLASS = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-center text-xs font-semibold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064E3B] sm:px-3';
+
 const ACCENT_STYLES = {
   emerald: {
     bar: 'bg-[#064E3B]',
@@ -78,6 +83,8 @@ export default function App() {
   const [activeCardIdx, setActiveCardIdx] = useState(0);
   const [mobileLessonView, setMobileLessonView] = useState<'list' | 'card'>('list');
   const [searchQuery, setSearchQuery] = useState('');
+  const [rehearsalType, setRehearsalType] = useState<RehearsalType>('Hutbe');
+  const [lessonReturnTab, setLessonReturnTab] = useState<'anlatim' | 'arapca' | 'prova'>('anlatim');
 
   const [completed, setCompleted] = useState<Record<string, boolean>>(() => {
     try {
@@ -291,6 +298,7 @@ export default function App() {
   };
 
   const openModule = (modIdx: number, cardIdx?: number) => {
+    setLessonReturnTab('anlatim');
     setActiveModuleIdx(modIdx);
     if (typeof cardIdx === 'number') {
       setActiveCardIdx(cardIdx);
@@ -514,8 +522,8 @@ export default function App() {
               </div>
 
               {/* Global Search */}
-              <div className="mt-6 pt-6 border-t border-[#EFE9DA] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="relative flex-1 max-w-xl">
+              <div className="mt-6 pt-6 border-t border-[#EFE9DA] flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+                <div className="relative w-full lg:max-w-xl lg:flex-1">
                   <Search
                     className="w-4 h-4 text-[#857A69] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                     aria-hidden="true"
@@ -540,29 +548,41 @@ export default function App() {
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="grid w-full auto-rows-fr grid-cols-2 gap-2 sm:grid-cols-4 lg:w-auto lg:shrink-0">
                   <button
                     type="button"
                     onClick={() => navigateTo('memorization')}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#064E3B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#053D2E]"
+                    className={HOME_SHORTCUT_CLASS + ' border-[#064E3B] bg-[#064E3B] text-white hover:bg-[#053D2E]'}
                   >
-                    <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />
+                    <NotebookPen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     Ezber Dersleri
                   </button>
                   <button
                     type="button"
-                    onClick={() => navigateTo('audio')}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4CBB4] bg-[#FAF7F0] px-3.5 py-2 text-xs font-semibold text-[#1F1C18] hover:bg-[#EFE9DA] transition-colors whitespace-nowrap shrink-0"
+                    onClick={() => {
+                      setLessonReturnTab('anlatim');
+                      setRehearsalType('Hutbe');
+                      navigateTo('rehearsal');
+                    }}
+                    className={HOME_SHORTCUT_CLASS + ' border-[#D4CBB4] bg-[#FAF7F0] text-[#1F1C18] hover:bg-[#EFE9DA]'}
                   >
-                    <Headphones className="w-3.5 h-3.5 text-[#064E3B]" aria-hidden="true" />
+                    <Mic className="w-3.5 h-3.5 shrink-0 text-[#064E3B]" aria-hidden="true" />
+                    Prova Masası
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('audio')}
+                    className={HOME_SHORTCUT_CLASS + ' border-[#D4CBB4] bg-[#FAF7F0] text-[#1F1C18] hover:bg-[#EFE9DA]'}
+                  >
+                    <Headphones className="w-3.5 h-3.5 shrink-0 text-[#064E3B]" aria-hidden="true" />
                     Ses Arşivi
                   </button>
                   <button
                     type="button"
                     onClick={() => navigateTo('quiz')}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4CBB4] bg-[#FAF7F0] px-3.5 py-2 text-xs font-semibold text-[#1F1C18] hover:bg-[#EFE9DA] transition-colors whitespace-nowrap shrink-0"
+                    className={HOME_SHORTCUT_CLASS + ' border-[#D4CBB4] bg-[#FAF7F0] text-[#1F1C18] hover:bg-[#EFE9DA]'}
                   >
-                    <ClipboardCheck className="w-3.5 h-3.5 text-[#7A1830]" aria-hidden="true" />
+                    <ClipboardCheck className="w-3.5 h-3.5 shrink-0 text-[#7A1830]" aria-hidden="true" />
                     Bilgi Testi
                   </button>
                 </div>
@@ -719,6 +739,12 @@ export default function App() {
             moduleData={MODULES[activeModuleIdx]}
             activeCardIndex={activeCardIdx}
             mobileView={mobileLessonView}
+            initialTab={lessonReturnTab}
+            onOpenRehearsal={(tab) => {
+              setLessonReturnTab(tab);
+              setRehearsalType(tab === 'prova' && activeModuleIdx === 1 ? 'Hutbe' : 'Kıraat');
+              navigateTo('rehearsal');
+            }}
             completed={completed}
             practiceChecks={practiceChecks}
             lessonNotes={lessonNotes}
@@ -733,6 +759,14 @@ export default function App() {
             onResetPracticeSteps={resetPracticeSteps}
             onUpdateNote={handleUpdateNote}
             onJumpToModule={(mIdx, cIdx) => openModule(mIdx, cIdx ?? 0)}
+          />
+        )}
+
+        {view === 'rehearsal' && (
+          <RehearsalDesk
+            initialType={rehearsalType}
+            onBack={() => navigateTo(lessonReturnTab === 'anlatim' ? 'home' : 'course')}
+            backLabel={lessonReturnTab === 'anlatim' ? 'Modüllere dön' : 'Derse dön'}
           />
         )}
 

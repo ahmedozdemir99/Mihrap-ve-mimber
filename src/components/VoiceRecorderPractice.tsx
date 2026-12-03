@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Mic, Square, Trash2 } from 'lucide-react';
 
-export const VoiceRecorderPractice: React.FC = () => {
+export const VoiceRecorderPractice: React.FC<{ onOpenRehearsal?: () => void }> = ({ onOpenRehearsal }) => {
   const [status, setStatus] = useState<'idle' | 'requesting' | 'recording' | 'stopping'>('idle');
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [seconds, setSeconds] = useState(0);
@@ -154,6 +154,16 @@ export const VoiceRecorderPractice: React.FC = () => {
           )}
         </div>
       </div>
+
+      {onOpenRehearsal && (
+        <button
+          type="button"
+          onClick={onOpenRehearsal}
+          className="mt-2 min-h-11 text-sm font-semibold text-[#064E3B] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064E3B]"
+        >
+          Prova Masası
+        </button>
+      )}
 
       {errorMsg && (
         <p role="alert" className="mt-3 text-xs text-[#7A1830] bg-[#FDF6F6] border border-[#E5C5C5] rounded-lg px-3 py-2">
