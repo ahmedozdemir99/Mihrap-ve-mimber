@@ -11,6 +11,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
+import { lessonDay, pickDailyLesson } from './lib/dailyLesson';
 import { MODULES } from './data/academyData';
 import { evaluateBadges } from './data/badgesData';
 import type { DailyActivityLog, ProgressBackup, QuizStats } from './types/academy';
@@ -57,6 +58,19 @@ export default function App() {
   const [activeCardIdx, setActiveCardIdx] = useState(0);
   const [mobileLessonView, setMobileLessonView] = useState<'list' | 'card'>('list');
   const [searchQuery, setSearchQuery] = useState('');
+  const [day, setDay] = useState(lessonDay);
+  const dailyLesson = useMemo(() => pickDailyLesson(MODULES, day), [day]);
+
+  useEffect(() => {
+    const refreshDay = () => setDay(lessonDay());
+    const timer = window.setInterval(refreshDay, 15_000);
+    document.addEventListener('visibilitychange', refreshDay);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refreshDay);
+    };
+  }, []);
+
 
   const [completed, setCompleted] = useState<Record<string, boolean>>(() => {
     try {
@@ -532,6 +546,29 @@ export default function App() {
               </div>
             </section>
 
+            {dailyLesson && !searchQuery.trim() && (
+              <section aria-labelledby="daily-lesson-title" className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#B8D4C9] bg-[#EEF7F3] px-4 py-4 sm:px-6">
+                <div className="min-w-0 flex-1">
+                  <h2 id="daily-lesson-title" className="flex items-center gap-2 text-sm font-semibold text-[#064E3B]">
+                    <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" /> Günün Dersi
+                  </h2>
+                  <p className="mt-1 text-base font-semibold text-[#1F1C18]">{dailyLesson.card.t}</p>
+                  <p className="mt-1 text-xs text-[#575047]">
+                    {dailyLesson.moduleTitle} · {completed[`${dailyLesson.moduleIndex}:${dailyLesson.cardIndex}`]
+                      ? 'Daha önce tamamlandı; bugün tekrar edebilirsin.'
+                      : 'Dersi oku ve ders ekranından tamamlandı olarak işaretle.'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openModule(dailyLesson.moduleIndex, dailyLesson.cardIndex)}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#064E3B] px-4 text-sm font-semibold text-white hover:bg-[#086A50]"
+                >
+                  Dersi Aç <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </section>
+            )}
+
             {/* Instant Search Results OR Module Grid */}
             {searchQuery.trim() ? (
               <section className="space-y-4">
@@ -789,3 +826,4 @@ export default function App() {
     </div>
   );
 }
+
