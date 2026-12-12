@@ -85,7 +85,7 @@ export const BadgesSection: React.FC<BadgesSectionProps> = ({
         </div>
 
         <div
-          className="inline-flex items-center gap-1 rounded-xl border border-[#E5DEC9] bg-[#F3EDE0] p-1 self-start sm:self-auto"
+          className="grid w-full min-w-0 grid-cols-3 items-stretch gap-1 rounded-xl border border-[#E5DEC9] bg-[#F3EDE0] p-1 sm:w-auto sm:shrink-0"
           role="group"
           aria-label="Rozet durumu filtresi"
         >
@@ -102,7 +102,8 @@ export const BadgesSection: React.FC<BadgesSectionProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => setFilter(tab.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                aria-pressed={active}
+                className={`min-w-0 min-h-10 rounded-lg px-1.5 py-1.5 text-xs leading-tight font-semibold wrap-anywhere transition-colors sm:px-3 ${
                   active
                     ? 'bg-white text-[#1F1C18] shadow-xs'
                     : 'text-[#575047] hover:text-[#1F1C18]'

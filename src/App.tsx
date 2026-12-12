@@ -874,7 +874,7 @@ export default function App() {
 
       {/* Mobile Compact Bottom Bar (height ~58px, <10% mobile viewport) */}
       <nav
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#E5DEC9] bg-white/95 backdrop-blur-sm px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] grid grid-cols-6 gap-1"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 grid w-full max-w-dvw min-w-0 grid-cols-6 gap-0.5 border-t border-[#E5DEC9] bg-white/95 px-1 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] backdrop-blur-sm sm:gap-1 sm:px-2"
         aria-label="Mobil alt menü"
       >
         {(
@@ -896,12 +896,12 @@ export default function App() {
               type="button"
               onClick={() => navigateTo(item.id)}
               aria-current={active ? 'page' : undefined}
-              className={`flex flex-col items-center justify-center min-h-11 py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${
+              className={`flex min-w-0 min-h-11 flex-col items-center justify-center rounded-lg px-0.5 py-1.5 text-center text-[10px] leading-tight font-semibold transition-colors min-[360px]:text-[11px] ${
                 active ? 'text-[#7A1830] bg-[#FAF7F0]' : 'text-[#575047]'
               }`}
             >
               <Icon className="w-4 h-4 mb-0.5" aria-hidden="true" />
-              <span>{item.label}</span>
+              <span className="max-w-full wrap-anywhere">{item.label}</span>
             </button>
           );
         })}
