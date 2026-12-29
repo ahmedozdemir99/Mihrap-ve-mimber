@@ -147,7 +147,7 @@ export function MemorizationView({ completed, onToggleComplete }: Props) {
       <header className="rounded-2xl bg-[#064E3B] px-5 py-6 text-white sm:px-7">
         <div className="flex items-center gap-2">
           <BookOpen size={20} aria-hidden="true" />
-          <h1 className="text-3xl font-bold sm:text-4xl">Ezber Dersleri</h1>
+          <h1 className="text-3xl font-bold sm:text-4xl">{panel === 'catalog' && group !== 'surahs' ? 'Dua Ezberlerim' : 'Ezber Dersleri'}</h1>
         </div>
         <p className="mt-2 text-sm leading-relaxed text-[#E3F2E9]">
           Bir ders seçin. Metni okuyun, gizleyip ezberden söyleyin, sonra satır satır kontrol edin.
@@ -159,14 +159,25 @@ export function MemorizationView({ completed, onToggleComplete }: Props) {
 
 
       <nav aria-label="Ezber çalışma görünümü" className="flex flex-wrap gap-2">
-        <button type="button" aria-pressed={panel !== 'catalog'} className={secondaryButton + ' aria-pressed:bg-[#EEF7F3]'}
+        <button type="button" aria-pressed={panel === 'journey'} className={secondaryButton + ' aria-pressed:bg-[#EEF7F3]'}
           onClick={() => setPanel('journey')}>{fromJourney ? 'Rotaya dön' : 'Ezber rotası'}</button>
-        <button type="button" aria-pressed={panel === 'catalog'}
+        <button type="button" aria-pressed={panel === 'catalog' && group === 'surahs'}
           className={secondaryButton + ' aria-pressed:bg-[#EEF7F3]'} onClick={() => {
+            setGroup('surahs');
             setFinalReview(false);
             setPanel('catalog');
             clearPractice();
           }}>Ders arşivi</button>
+        <button type="button" aria-pressed={panel === 'catalog' && group !== 'surahs'}
+          className={secondaryButton + ' aria-pressed:bg-[#EEF7F3]'} onClick={() => {
+            setGroup('daily');
+            setPrayerIndex(0);
+            setQuery('');
+            setOnlyUnfinished(false);
+            setFinalReview(false);
+            setPanel('catalog');
+            clearPractice();
+          }}>Dua Ezberlerim</button>
       </nav>
 
       {panel === 'journey' && (
