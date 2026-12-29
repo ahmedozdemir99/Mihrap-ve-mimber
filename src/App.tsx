@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Award,
+  BookMarked,
   BookOpen,
   CheckCircle2,
   ClipboardCheck,
@@ -20,8 +21,12 @@ import { QuizView } from './components/QuizView';
 import { BackupView, SourcesView } from './components/SourcesAndBackupView';
 import { toLocalDateKey, WeeklyProgressChart } from './components/WeeklyProgressChart';
 import { BadgesSection } from './components/BadgesSection';
+import { EzberView, takeSharedEzber } from './components/EzberView';
 
-type AppView = 'home' | 'course' | 'audio' | 'quiz' | 'sources' | 'backup';
+// Before the first render, so the view starts with what Evren sent.
+takeSharedEzber();
+
+type AppView = 'home' | 'course' | 'ezber' | 'audio' | 'quiz' | 'sources' | 'backup';
 
 const PROGRESS_STORAGE_KEY = 'mihrapPremiumProgressV1';
 const PRACTICE_STORAGE_KEY = 'mihrapPremiumPracticeV1';
@@ -52,7 +57,9 @@ const ACCENT_STYLES = {
 };
 
 export default function App() {
-  const [view, setView] = useState<AppView>('home');
+  const [view, setView] = useState<AppView>(() =>
+    new URLSearchParams(location.search).get('ders') === 'ezber' ? 'ezber' : 'home'
+  );
   const [activeModuleIdx, setActiveModuleIdx] = useState(0);
   const [activeCardIdx, setActiveCardIdx] = useState(0);
   const [mobileLessonView, setMobileLessonView] = useState<'list' | 'card'>('list');
@@ -383,6 +390,7 @@ export default function App() {
             {(
               [
                 { id: 'home', label: 'Modüller' },
+                { id: 'ezber', label: 'Ezber' },
                 { id: 'audio', label: 'Ses Arşivi' },
                 { id: 'quiz', label: 'Bilgi Testi' },
                 { id: 'sources', label: 'Kaynaklar' },
@@ -699,6 +707,8 @@ export default function App() {
           />
         )}
 
+        {view === 'ezber' && <EzberView />}
+
         {view === 'audio' && (
           <AudioArchiveView onOpenLesson={(mIdx, cIdx) => openModule(mIdx, cIdx)} />
         )}
@@ -756,12 +766,13 @@ export default function App() {
 
       {/* Mobile Compact Bottom Bar (height ~58px, <10% mobile viewport) */}
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#E5DEC9] bg-white/95 backdrop-blur-sm px-2 py-1.5 grid grid-cols-5 gap-1"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#E5DEC9] bg-white/95 backdrop-blur-sm px-2 py-1.5 grid grid-cols-6 gap-1"
         aria-label="Mobil alt menü"
       >
         {(
           [
             { id: 'home', label: 'Modüller', icon: Layers },
+            { id: 'ezber', label: 'Ezber', icon: BookMarked },
             { id: 'audio', label: 'Ses', icon: Headphones },
             { id: 'quiz', label: 'Test', icon: CheckCircle2 },
             { id: 'sources', label: 'Kaynak', icon: BookOpen },
