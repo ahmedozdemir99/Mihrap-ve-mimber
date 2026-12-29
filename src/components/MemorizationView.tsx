@@ -158,18 +158,19 @@ export function MemorizationView({ completed, onToggleComplete }: Props) {
       </header>
 
 
-      <nav aria-label="Ezber çalışma görünümü" className="flex flex-wrap gap-2">
-        <button type="button" aria-pressed={panel === 'journey'} className={secondaryButton + ' aria-pressed:bg-[#EEF7F3]'}
+      <nav aria-label="Ezber çalışma görünümü" className="grid grid-cols-3 gap-2">
+        <button type="button" aria-pressed={panel === 'journey'}
+          className={secondaryButton + ' w-full min-w-0 px-1 text-center text-xs leading-tight sm:px-3 sm:text-sm aria-pressed:bg-[#EEF7F3]'}
           onClick={() => setPanel('journey')}>{fromJourney ? 'Rotaya dön' : 'Ezber rotası'}</button>
         <button type="button" aria-pressed={panel === 'catalog' && group === 'surahs'}
-          className={secondaryButton + ' aria-pressed:bg-[#EEF7F3]'} onClick={() => {
+          className={secondaryButton + ' w-full min-w-0 px-1 text-center text-xs leading-tight sm:px-3 sm:text-sm aria-pressed:bg-[#EEF7F3]'} onClick={() => {
             setGroup('surahs');
             setFinalReview(false);
             setPanel('catalog');
             clearPractice();
           }}>Ders arşivi</button>
         <button type="button" aria-pressed={panel === 'catalog' && group !== 'surahs'}
-          className={secondaryButton + ' aria-pressed:bg-[#EEF7F3]'} onClick={() => {
+          className={secondaryButton + ' w-full min-w-0 px-1 text-center text-xs leading-tight sm:px-3 sm:text-sm aria-pressed:bg-[#EEF7F3]'} onClick={() => {
             setGroup('daily');
             setPrayerIndex(0);
             setQuery('');
@@ -369,6 +370,31 @@ export function MemorizationView({ completed, onToggleComplete }: Props) {
             )}
           </p>
         </article>
+      )}
+
+      {isSurah && surah.number === 114 && part === surah.lessons.length - 1 && (
+        <section className="rounded-2xl border border-[#DCC38F] bg-[#FFF8E8] p-5 sm:p-6">
+          <p className="text-xs font-bold tracking-wide text-[#8C6520]">MUSHAFIN SONUNDA</p>
+          <h2 className="mt-2 text-2xl font-bold text-[#064E3B]">Hatmi duayla tamamlayın</h2>
+          <p className="mt-2 text-sm leading-relaxed text-[#4A3E2A]">
+            Kur’an-ı Kerim’in son sûresi Nâs’ı bitirdiğinizde, yaygın olarak okunan hatim duasına geçebilirsiniz.
+            Bu dua; Kur’an’ın rahmet, hidayet ve şefaat vesilesi olması, okunanların kabulü ve ümmet için afiyet niyazlarını bir araya getirir.
+          </p>
+          <p className="mt-2 text-xs leading-relaxed text-[#73531B]">
+            Hatim duaları farklı rivayet ve derlemelerle aktarılır; burada yer alan metin tek ve zorunlu bir kalıp olarak sunulmaz.
+          </p>
+          <button type="button" onClick={() => {
+            setGroup('hatim');
+            setPrayerIndex(0);
+            setQuery('');
+            setOnlyUnfinished(false);
+            setFinalReview(false);
+            setPanel('catalog');
+            clearPractice();
+          }} className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#064E3B] px-4 py-3 text-sm font-bold text-white hover:bg-[#053D2E]">
+            Hatim duasını oku ve ezberle <ArrowRight size={17} aria-hidden="true" />
+          </button>
+        </section>
       )}
     </section>
   );
