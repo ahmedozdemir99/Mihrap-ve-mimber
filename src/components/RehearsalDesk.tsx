@@ -1,3 +1,4 @@
+import { rehearsalGuard } from '../rehearsalGuard';
 import { useEffect, useRef, useState } from 'react';
 import { Headphones, Mic, NotebookPen, Save, Square, Trash2 } from 'lucide-react';
 import {
@@ -46,7 +47,18 @@ export function RehearsalDesk({ initialType, onBack, backLabel }: {
   const confirmation = useRef<HTMLDialogElement>(null);
 
   const recorder = useRehearsalRecorder(
-    (recording) => showRecording({ recording, saved: false }),
+    (recording) => {
+      showRecording({ recording, saved: false });
+      // Stored at once, so leaving the screen cannot lose it.
+      void saveRehearsal(recording).then(() => {
+        setSelection((current) => current?.recording.id === recording.id ? { ...current, saved: true } : current);
+        setHistory((previous) => [rehearsalSummary(recording), ...previous.filter((item) => item.id !== recording.id)]
+          .sort((a, b) => b.recordedAt - a.recordedAt));
+        setHistoryStatus('ready');
+        setTitle('');
+        setStatus('Prova bu tarayıcıya kaydedildi.');
+      }).catch(() => setError('Prova kaydedilemedi. Depolama alanını kontrol edip yeniden deneyin.'));
+    },
     setError,
   );
 
@@ -171,6 +183,12 @@ export function RehearsalDesk({ initialType, onBack, backLabel }: {
   const draft = Boolean(selection && !selection.saved);
   const micBusy = recorder.state !== 'idle';
   const newRecordingDisabled = micBusy || draft || busy || Boolean(editor);
+  useEffect(() => {
+    rehearsalGuard.busy = micBusy || draft;
+    const warn = (event: BeforeUnloadEvent) => { if (rehearsalGuard.busy) event.preventDefault(); };
+    window.addEventListener('beforeunload', warn);
+    return () => { rehearsalGuard.busy = false; window.removeEventListener('beforeunload', warn); };
+  }, [micBusy, draft]);
 
   return (
     <div className="space-y-5">

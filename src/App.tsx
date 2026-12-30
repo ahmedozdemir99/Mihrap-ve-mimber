@@ -26,6 +26,11 @@ import { MEMORIZATION_LESSON_IDS } from './data/memorization';
 import { PRAYER_LESSONS } from './data/memorizationPrayers';
 import { JOURNEY_FINAL_ID, JOURNEY_REVIEW_LESSONS, LEGACY_HATIM_ID, reviewCompletionId } from './data/memorizationJourney';
 import { MemorizationView } from './components/MemorizationView';
+import { applyLessons, arrived, clearEzberShare, mergeEzberShare, takeSharedEzber } from './data/evrenEzber';
+import { confirmLeaveRehearsal } from './rehearsalGuard';
+
+// Before the first render, so the view starts with what Evren sent.
+takeSharedEzber();
 import { BadgesSection } from './components/BadgesSection';
 import { RehearsalDesk } from './components/RehearsalDesk';
 import type { RehearsalType } from './storage/rehearsals';
@@ -58,6 +63,10 @@ const EMPTY_QUIZ_STATS: QuizStats = {
   testsCompleted: 0,
   passedModules: [],
 };
+
+/** "Fatiha" finds "Fâtiha", "kuran" finds "Kur’an". */
+const normalizeSearch = (value: string) => value.toLocaleLowerCase('tr').normalize('NFD')
+  .replace(/\p{Mark}|['’‘]/gu, '').replace(/ı/g, 'i');
 
 const HOME_SHORTCUT_CLASS = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-center text-xs font-semibold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064E3B] sm:px-3';
 
@@ -159,7 +168,7 @@ export default function App() {
 
   const [memorizationCompleted, setMemorizationCompleted] = useState<string[]>(() => {
     try {
-      return validMemorizationIds(JSON.parse(localStorage.getItem(MEMORIZATION_STORAGE_KEY) ?? 'null'));
+      return applyLessons(validMemorizationIds(JSON.parse(localStorage.getItem(MEMORIZATION_STORAGE_KEY) ?? 'null')), arrived);
     } catch {
       return [];
     }
@@ -274,7 +283,7 @@ export default function App() {
   const overallPercent = Math.round((completedLessonsCount / totalLessons) * 100);
 
   const searchResults = useMemo(() => {
-    const q = searchQuery.trim().toLocaleLowerCase('tr');
+    const q = normalizeSearch(searchQuery.trim());
     if (!q) return [];
     const matches: Array<{
       moduleIndex: number;
@@ -288,15 +297,15 @@ export default function App() {
     for (const m of MODULES) {
       m.cards.forEach((c, cIdx) => {
         const noteText = lessonNotes[c.id] || '';
-        const hay = `${c.t} ${c.kind} ${c.body} ${c.tr || ''} ${c.ar || ''} ${noteText}`.toLocaleLowerCase('tr');
-        if (hay.includes(q)) {
+        const hay = `${c.t} ${c.kind} ${c.body} ${c.tr || ''} ${c.ar || ''} ${noteText}`;
+        if (normalizeSearch(hay).includes(q)) {
           matches.push({
             moduleIndex: m.index,
             cardIndex: cIdx,
             moduleTitle: m.title,
             cardTitle: c.t.replace(/^\d+\s*[·.\-]\s*/, ''),
             kind: c.kind,
-            snippet: noteText.toLocaleLowerCase('tr').includes(q)
+            snippet: normalizeSearch(noteText).includes(q)
               ? `Notunuz: ${noteText.slice(0, 110)}`
               : c.body.split('\n')[0].slice(0, 120),
           });
@@ -306,7 +315,27 @@ export default function App() {
     return matches;
   }, [searchQuery, lessonNotes]);
 
+  // Android's Back button steps through the views instead of leaving the app.
+  useEffect(() => {
+    const key = view === 'course' ? `course:${mobileLessonView}` : view;
+    if (window.history.state?.key === key) return;
+    const state = { key, view, mobileLessonView };
+    if (window.history.state?.key) window.history.pushState(state, '');
+    else window.history.replaceState(state, '');
+  }, [view, mobileLessonView]);
+  useEffect(() => {
+    const back = (event: PopStateEvent) => {
+      if (!event.state?.view) return;
+      if (!confirmLeaveRehearsal()) { window.history.forward(); return; }
+      setView(event.state.view);
+      setMobileLessonView(event.state.mobileLessonView);
+    };
+    window.addEventListener('popstate', back);
+    return () => window.removeEventListener('popstate', back);
+  }, []);
+
   const navigateTo = (nextView: AppView) => {
+    if (nextView !== 'rehearsal' && !confirmLeaveRehearsal()) return;
     setView(nextView);
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
@@ -385,6 +414,9 @@ export default function App() {
     if (Array.isArray(data.memorizationCompleted)) {
       setMemorizationCompleted(validMemorizationIds(data.memorizationCompleted));
     }
+    if (data.duaEzber) {
+      try { mergeEzberShare(data.duaEzber); } catch { /* storage unavailable */ }
+    }
     if (data.practiceChecks) {
       setPracticeChecks(data.practiceChecks);
     }
@@ -406,6 +438,7 @@ export default function App() {
     setQuizStats(EMPTY_QUIZ_STATS);
     setLessonNotes({});
     setMemorizationCompleted([]);
+    try { clearEzberShare(); } catch { /* storage unavailable */ }
     setUnlockedToast([]);
   };
 
@@ -766,7 +799,7 @@ export default function App() {
 
             {/* Educational Notice */}
             <section className="rounded-xl border border-[#E5DEC9] bg-[#FBF6EA] p-4 text-xs sm:text-sm text-[#4A3E2A] leading-relaxed">
-              Tüm ders metinleri, çalışma kartelaları ve uygulama provaları çevrimdışı olarak cihazınızda çalışır. Haricî ses kayıtları ve kaynak bağlantıları internet erişimi gerektirir; fıkhî ve mahallî cami uygulamaları için görevli imam-hatibin rehberliği esas alınmalıdır.
+              İlerlemeniz bu cihazda saklanır. Siteyi açmak, ses kayıtları ve kaynak bağlantıları internet erişimi gerektirir; fıkhî ve mahallî cami uygulamaları için görevli imam-hatibin rehberliği esas alınmalıdır.
             </section>
           </div>
         )}

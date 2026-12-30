@@ -694,6 +694,7 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
                   <button
                     key={c.id}
                     type="button"
+                    tabIndex={-1}
                     onClick={() => {
                       onSelectCard(idx);
                       setTab('anlatim');

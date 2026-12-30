@@ -156,6 +156,8 @@ export const PRAYER_LESSONS: PrayerLesson[] = [
     source: `${surahName} ${first}${last !== first ? `–${last}` : ''}`,
     url: `https://quran.com/${number}/${first}`,
   })),
+  { id: 'nimet-hatime', group: 'hadith', title: 'Nimet, âfiyet ve hüsn-i hâtime duası', source: 'Derleme dua', url: 'https://dijital-evren.pages.dev/komuta',
+    lines: ['اللَّهُمَّ إِنِّي أَسْأَلُكَ تَمَامَ النِّعْمَةِ، وَدَوَامَ الْعَافِيَةِ، وَحُسْنَ الْخَاتِمَةِ، وَرِزْقًا وَاسِعًا، وَعِلْمًا نَافِعًا، وَأَوْلَادًا صَالِحِينَ، وَقَلْبًا خَاشِعًا، وَلِسَانًا ذَاكِرًا، رِضَاءً لِلَّهِ تَعَالَى.'], meaning: 'Allah’ım! Senden nimetin tamamını, afiyetin devamını, güzel bir son, geniş bir rızık, faydalı bir ilim, salih evlatlar, huşû sahibi bir kalp ve Seni zikreden bir dil istiyorum. Allah Teâlâ’nın rızası için.' },
   { id: 'hidayet', group: 'hadith', title: 'Hidayet, takvâ ve iffet duası', source: 'Müslim, 2721a', url: sunnah + 'muslim:2721a',
     lines: ['اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى'], meaning: 'Allah’ım, senden doğru yolu, takvâyı, iffeti ve gönül zenginliğini isterim.' },
   { id: 'kadir-duasi', group: 'hadith', title: 'Kadir gecesinde af duası', source: 'Tirmizî, 3513', url: sunnah + 'tirmidhi:3513',

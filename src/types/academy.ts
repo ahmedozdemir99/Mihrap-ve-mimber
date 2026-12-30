@@ -84,4 +84,5 @@ export type ProgressBackup = {
   quizStats?: QuizStats;
   notes?: Record<string, string>;
   memorizationCompleted?: string[];
+  duaEzber?: Record<string, [string, number]>;
 };

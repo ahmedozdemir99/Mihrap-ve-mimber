@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Check, Eye, EyeOff, ExternalLink, Search } from 'lucide-react';
 import { MEMORIZATION_SURAHS } from '../data/memorization';
 import { MemorizationJourney } from './MemorizationJourney';
+import { encodeShare, ezberStates } from '../ezberShare';
+import { EVREN_ORIGIN, evrenName, isLearned, markEzber, openedFromEvren, readEzberShare } from '../data/evrenEzber';
 import { firstIncompleteStage, JOURNEY_FINAL_ID, JOURNEY_REVIEW_LESSONS, JOURNEY_STAGES, journeyStageProgress, reviewCompletionId } from '../data/memorizationJourney';
 import { PRAYER_GROUPS, PRAYER_LESSONS } from '../data/memorizationPrayers';
 
@@ -52,13 +54,13 @@ const titleFor = (id: string) => {
 type Panel = 'journey' | 'catalog' | 'lesson';
 
 export function MemorizationView({ completed, onToggleComplete }: Props) {
-  const [group, setGroup] = useState<Category>('surahs');
+  const [group, setGroup] = useState<Category>(openedFromEvren ? 'daily' : 'surahs');
   const [surahIndex, setSurahIndex] = useState(0);
   const [part, setPart] = useState(0);
   const [prayerIndex, setPrayerIndex] = useState(0);
   const [hidden, setHidden] = useState(false);
   const [revealed, setRevealed] = useState<number[]>([]);
-  const [panel, setPanel] = useState<Panel>('journey');
+  const [panel, setPanel] = useState<Panel>(openedFromEvren ? 'catalog' : 'journey');
   const [finalReview, setFinalReview] = useState(false);
   const fromJourney = panel === 'lesson';
   const [query, setQuery] = useState('');
@@ -107,6 +109,11 @@ export function MemorizationView({ completed, onToggleComplete }: Props) {
     ? surahLesson.lines
     : prayer.lines.map((text) => [{ text }]);
   const done = completed.includes(id);
+  const linked = isSurah ? undefined : evrenName(id);
+  const stored = linked ? readEzberShare()[linked]?.[0] : undefined;
+  // A lesson finished or reopened here overrides an older mark.
+  const status = stored && isLearned(stored) === done ? stored : done ? 'Ezberlendi' : stored === 'Çalışılıyor' ? stored : undefined;
+  const [, setMarked] = useState(0);
   const lessonStageIndex = JOURNEY_STAGES.findIndex((stage) => stage.lessons.includes(id));
   const locked = activeStage >= 0 && lessonStageIndex > activeStage;
   const routeLessons = JOURNEY_STAGES[lessonStageIndex]?.lessons ?? [];
@@ -180,6 +187,12 @@ export function MemorizationView({ completed, onToggleComplete }: Props) {
             clearPractice();
           }}>Dua Ezberlerim</button>
       </nav>
+
+      {panel === 'catalog' && group !== 'surahs' && (
+        <a href={EVREN_ORIGIN + '/komuta' + encodeShare(readEzberShare())} className={secondaryButton + ' w-full'}>
+          İşaretlerimi Evrenim’e aktar
+        </a>
+      )}
 
       {panel === 'journey' && (
         <MemorizationJourney completed={completed} reviewed={reviewed} titleFor={titleFor}
@@ -343,6 +356,7 @@ export function MemorizationView({ completed, onToggleComplete }: Props) {
             ) : (
               <div>
                 <button type="button" aria-pressed={done} disabled={locked} onClick={() => {
+                  if (linked) markEzber(linked, done ? 'Çalışılıyor' : 'Ezberlendi');
                   onToggleComplete(id);
                   if (fromJourney && !done) setPanel('journey');
                 }} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#064E3B] px-4 py-2 text-sm font-semibold text-white hover:bg-[#053D2E] disabled:opacity-50">
@@ -361,6 +375,21 @@ export function MemorizationView({ completed, onToggleComplete }: Props) {
               </button>
             </div>}
           </div>
+          {linked && !finalReview && (
+            <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={title + ' ezber durumu'}>
+              {ezberStates.map((item) => (
+                <button key={item} type="button" aria-pressed={status === item}
+                  className={secondaryButton + ' aria-pressed:bg-[#064E3B] aria-pressed:text-white'}
+                  onClick={() => {
+                    markEzber(linked, item);
+                    if (isLearned(item) !== done) onToggleComplete(id);
+                    setMarked((count) => count + 1);
+                  }}>
+                  {item}
+                </button>
+              ))}
+            </div>
+          )}
           <p className="mt-4 text-xs leading-relaxed text-[#575047]">
             <a href={isSurah ? `https://quran.com/${surah.number}/${surahLesson.first}` : prayer.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-[#064E3B] underline underline-offset-2">
               {isSurah ? 'Âyeti aç ve dinle' : prayer.source} <ExternalLink size={12} aria-hidden="true" />

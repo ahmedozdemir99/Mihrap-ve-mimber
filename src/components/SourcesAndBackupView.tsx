@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { readEzberShare } from '../data/evrenEzber';
 import {
   AlertTriangle,
   Download,
@@ -107,6 +108,7 @@ export const BackupView: React.FC<BackupViewProps> = ({
       quizStats,
       notes: lessonNotes,
       memorizationCompleted,
+      duaEzber: readEzberShare(),
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: 'application/json',
@@ -223,6 +225,10 @@ export const BackupView: React.FC<BackupViewProps> = ({
         }
       }
 
+      const stamp = typeof parsed.exportedAt === 'string' && !Number.isNaN(Date.parse(parsed.exportedAt))
+        ? new Date(parsed.exportedAt).toLocaleString('tr-TR') + ' tarihli' : 'Bu';
+      if (!window.confirm(stamp + ' yedek, cihazdaki ilerleme ve notların üzerine yazılacak. Devam edilsin mi?')) return;
+
       onImportBackup({
         version: 6,
         completed: sanitizedCompleted,
@@ -231,6 +237,7 @@ export const BackupView: React.FC<BackupViewProps> = ({
         quizStats: sanitizedQuizStats,
         notes: parsed.notes === undefined ? undefined : sanitizedNotes,
         memorizationCompleted: Array.isArray(parsed.memorizationCompleted) ? parsed.memorizationCompleted : undefined,
+        duaEzber: parsed.duaEzber,
       });
 
       setStatusMessage({
@@ -257,7 +264,7 @@ export const BackupView: React.FC<BackupViewProps> = ({
           İlerleme ve Yedekleme
         </h2>
         <p className="mt-1.5 text-sm text-[#575047] leading-relaxed">
-          Ders, prova ve ezber ilerlemeniz tarayıcınızda saklanır. JSON yedeği alarak başka bir cihaza aktarabilirsiniz.
+          Ders, prova ve ezber ilerlemeniz tarayıcınızda saklanır. JSON yedeği alarak başka bir cihaza aktarabilirsiniz. Prova Masası’ndaki ses kayıtları ve zaman notları bu yedeğe girmez, sıfırlamayla da silinmez.
         </p>
       </div>
 
@@ -357,7 +364,7 @@ export const BackupView: React.FC<BackupViewProps> = ({
                   setConfirmingReset(false);
                   setStatusMessage({
                     type: 'success',
-                    text: 'Ders, prova ve ezber ilerlemesi sıfırlandı.',
+                    text: 'Ders, prova adımları ve ezber ilerlemesi sıfırlandı. Ses kayıtları Prova Masası’nda durur.',
                   });
                 }}
                 className="rounded-lg bg-[#7A1830] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#5E1224] transition-colors whitespace-nowrap shrink-0"
