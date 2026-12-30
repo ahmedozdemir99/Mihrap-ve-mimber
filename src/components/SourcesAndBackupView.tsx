@@ -1,3 +1,4 @@
+import { exportRehearsals, importRehearsals } from '../storage/rehearsalBackup';
 import React, { useRef, useState } from 'react';
 import { readEzberShare } from '../data/evrenEzber';
 import {
@@ -264,7 +265,7 @@ export const BackupView: React.FC<BackupViewProps> = ({
           İlerleme ve Yedekleme
         </h2>
         <p className="mt-1.5 text-sm text-[#575047] leading-relaxed">
-          Ders, prova ve ezber ilerlemeniz tarayıcınızda saklanır. JSON yedeği alarak başka bir cihaza aktarabilirsiniz. Prova Masası’ndaki ses kayıtları ve zaman notları bu yedeğe girmez, sıfırlamayla da silinmez.
+          Ders, prova ve ezber ilerlemeniz tarayıcınızda saklanır. JSON yedeği alarak başka bir cihaza aktarabilirsiniz. Prova Masası’ndaki ses kayıtları aşağıdan ayrıca yedeklenir ve sıfırlamayla silinmez.
         </p>
       </div>
 
@@ -325,6 +326,40 @@ export const BackupView: React.FC<BackupViewProps> = ({
             <RotateCcw className="w-4 h-4" aria-hidden="true" />
             İlerlemeyi sıfırla
           </button>
+        </div>
+
+        <div className="border-t border-[#E5DEC9] pt-4">
+          <p className="text-sm font-semibold text-[#1F1C18]">Prova ses kayıtları</p>
+          <p className="mt-1 text-xs text-[#575047]">Kayıtlar ve zaman notları ayrı bir dosyada yedeklenir.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#D4CBB4] px-4 text-xs font-semibold"
+              onClick={() => {
+                void exportRehearsals().then(({ count, blob }) => {
+                  if (!count) { setStatusMessage({ type: 'error', text: 'Yedeklenecek prova kaydı yok.' }); return; }
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'mihrap_prova_kayitlari.json';
+                  a.click();
+                  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+                  setStatusMessage({ type: 'success', text: `${count} prova kaydı için indirme başlatıldı.` });
+                }).catch((error: Error) => setStatusMessage({ type: 'error', text: error.message }));
+              }}>
+              <Download className="w-4 h-4" aria-hidden="true" /> Kayıtları indir
+            </button>
+            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-[#D4CBB4] px-4 text-xs font-semibold focus-within:outline-2">
+              <Upload className="w-4 h-4" aria-hidden="true" /> Kayıtları yükle
+              <input type="file" accept="application/json,.json" className="sr-only" onChange={(event) => {
+                const input = event.currentTarget;
+                const file = input.files?.[0];
+                input.value = '';
+                if (!file) return;
+                void importRehearsals(file)
+                  .then((added) => setStatusMessage({ type: 'success', text: `${added} prova kaydı eklendi.` }))
+                  .catch((error: Error) => setStatusMessage({ type: 'error', text: 'Yüklenemedi: ' + error.message }));
+              }} />
+            </label>
+          </div>
         </div>
 
         <input

@@ -71,6 +71,13 @@ export function saveRehearsal(recording: Rehearsal) {
   return withStore<void>('readwrite', (store) => { store.add(recording); });
 }
 
+export function readAllRehearsals() {
+  return withStore<Rehearsal[]>('readonly', (store, done) => {
+    const request = store.getAll();
+    request.onsuccess = () => done(request.result);
+  });
+}
+
 export function deleteRehearsal(id: string) {
   return withStore<void>('readwrite', (store) => { store.delete(id); });
 }
