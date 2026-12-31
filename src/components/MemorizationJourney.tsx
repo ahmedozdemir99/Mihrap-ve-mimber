@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Flag, LockKeyhole, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, Flag, Sparkles } from 'lucide-react';
 import {
   firstIncompleteStage,
   JOURNEY_FINAL_ID,
@@ -78,22 +78,19 @@ export function MemorizationJourney({ completed, reviewed, titleFor, onOpenLesso
       <ol className="grid gap-2 sm:grid-cols-2">
         {JOURNEY_STAGES.map((stage, index) => {
           const done = counts[index] === stage.lessons.length;
-          const locked = activeIndex >= 0 && index > activeIndex;
           const id = stage.lessons.find((lessonId) => !completed.includes(lessonId)) ?? stage.lessons[0];
           return (
             <li key={stage.title} className="rounded-xl border border-[#E5DEC9] bg-white p-4">
               <div className="flex items-start justify-between gap-2">
                 <h3 className="text-xl font-bold text-[#1F1C18]">{index + 1}. {stage.title}</h3>
-                {locked ? <LockKeyhole size={16} className="shrink-0 text-[#645C52]" aria-hidden="true" /> :
-                  done && <Check size={18} className="shrink-0 text-[#064E3B]" aria-hidden="true" />}
+                {done && <Check size={18} className="shrink-0 text-[#064E3B]" aria-hidden="true" />}
               </div>
               <p className="mt-1 text-sm text-[#575047]">{stage.description}</p>
               <div className="mt-3 flex items-center justify-between gap-2 text-xs font-semibold text-[#575047]">
                 <span>{counts[index]} / {stage.lessons.length} ders</span>
-                {locked ? <span>Önceki etap tamamlanınca açılır</span> :
-                  <button type="button" onClick={() => onOpenLesson(id)} className="min-h-9 text-[#064E3B] underline underline-offset-2">
-                    {done ? 'Tekrar et' : 'Etaba devam et'}
-                  </button>}
+                <button type="button" onClick={() => onOpenLesson(id)} className="min-h-9 text-[#064E3B] underline underline-offset-2">
+                  {done ? 'Tekrar et' : counts[index] ? 'Etaba devam et' : 'Etaba başla'}
+                </button>
               </div>
             </li>
           );

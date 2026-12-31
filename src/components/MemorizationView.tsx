@@ -4,7 +4,7 @@ import { MEMORIZATION_SURAHS } from '../data/memorization';
 import { MemorizationJourney } from './MemorizationJourney';
 import { encodeShare, ezberStates } from '../ezberShare';
 import { EVREN_ORIGIN, evrenName, isLearned, markEzber, openedFromEvren, readEzberShare } from '../data/evrenEzber';
-import { firstIncompleteStage, JOURNEY_FINAL_ID, JOURNEY_REVIEW_LESSONS, JOURNEY_STAGES, journeyStageProgress, reviewCompletionId } from '../data/memorizationJourney';
+import { JOURNEY_FINAL_ID, JOURNEY_REVIEW_LESSONS, JOURNEY_STAGES, reviewCompletionId } from '../data/memorizationJourney';
 import { PRAYER_GROUPS, PRAYER_LESSONS } from '../data/memorizationPrayers';
 
 type Props = {
@@ -73,7 +73,6 @@ export function MemorizationView({ completed, onToggleComplete }: Props) {
     terms.every((term) => entry.searchable.includes(term))
   ) : [];
 
-  const activeStage = firstIncompleteStage(journeyStageProgress(completed));
   const reviewed = JOURNEY_REVIEW_LESSONS.filter((lesson) => completed.includes(reviewCompletionId(lesson)));
   const completedLessonCount = studyIndex.filter((entry) => completed.includes(entry.id)).length;
 
@@ -115,7 +114,6 @@ export function MemorizationView({ completed, onToggleComplete }: Props) {
   const status = stored && isLearned(stored) === done ? stored : done ? 'Ezberlendi' : stored === 'Çalışılıyor' ? stored : undefined;
   const [, setMarked] = useState(0);
   const lessonStageIndex = JOURNEY_STAGES.findIndex((stage) => stage.lessons.includes(id));
-  const locked = activeStage >= 0 && lessonStageIndex > activeStage;
   const routeLessons = JOURNEY_STAGES[lessonStageIndex]?.lessons ?? [];
   const routeLessonIndex = routeLessons.indexOf(id);
   const canGoBack = fromJourney ? routeLessonIndex > 0
@@ -355,15 +353,14 @@ export function MemorizationView({ completed, onToggleComplete }: Props) {
               </button>
             ) : (
               <div>
-                <button type="button" aria-pressed={done} disabled={locked} onClick={() => {
+                <button type="button" aria-pressed={done} onClick={() => {
                   if (linked) markEzber(linked, done ? 'Çalışılıyor' : 'Ezberlendi');
                   onToggleComplete(id);
                   if (fromJourney && !done) setPanel('journey');
-                }} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#064E3B] px-4 py-2 text-sm font-semibold text-white hover:bg-[#053D2E] disabled:opacity-50">
+                }} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#064E3B] px-4 py-2 text-sm font-semibold text-white hover:bg-[#053D2E]">
                   <Check size={16} aria-hidden="true" />
                   {done ? 'Tamamlandı' : 'Dersi tamamla'}
                 </button>
-                {locked && <p className="mt-1 text-xs text-[#575047]">İlerlemeye işlemek için “{JOURNEY_STAGES[lessonStageIndex].title}” etabını aç.</p>}
               </div>
             )}
             {!finalReview && <div className="flex flex-wrap gap-2">
