@@ -307,33 +307,46 @@ export function MemorizationView({ completed, onToggleComplete }: Props) {
               {hidden ? 'Metni göster' : 'Ezberden dene'}
             </button>
           </header>
-          <ol className="mt-4 divide-y divide-[#E5DEC9] overflow-hidden rounded-xl border border-[#E5DEC9] bg-[#FAF7F0]">
-            {lines.map((line, index) => {
-              const isRevealed = !hidden || revealed.includes(index);
-              return (
-                <li key={index} className="px-3 py-2.5 sm:px-5">
-                  {isRevealed ? (
-                    <p lang="ar" dir="rtl" className="min-h-11 font-arabic text-[1.75rem] leading-[2] text-[#1F1C18] sm:text-[2rem]">
-                      {line.map((verse, verseIndex) => (
-                        <span key={verseIndex}>
-                          {verse.text}
-                          {verse.number !== undefined && <bdi className="ms-1 text-sm text-[#7A1830]">﴿{verse.number.toLocaleString('ar-EG')}﴾</bdi>}
-                          {verseIndex < line.length - 1 && ' '}
-                        </span>
-                      ))}
-                    </p>
-                  ) : (
-                    <button type="button" className="flex min-h-11 w-full items-center gap-2 text-left text-sm font-semibold text-[#064E3B]" onClick={() => {
-                      setRevealed((previous) => [...previous, index]);
-                    }}>
-                      <Eye size={16} aria-hidden="true" />
-                      {index + 1}. satırı göster
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
+          {Array.from({ length: Math.ceil(lines.length / 4) }, (_, partIndex) => {
+            const start = partIndex * 4;
+            return (
+              <section key={partIndex} className="mt-4">
+                {lines.length > 4 && (
+                  <h3 className="text-sm font-bold text-[#064E3B]">
+                    {partIndex + 1}. parça · {start + 1}–{Math.min(start + 4, lines.length)}. satırlar
+                  </h3>
+                )}
+              <ol start={start + 1} className="mt-2 divide-y divide-[#E5DEC9] overflow-hidden rounded-xl border border-[#E5DEC9] bg-[#FAF7F0]">
+                {lines.slice(start, start + 4).map((line, offset) => {
+                  const index = start + offset;
+                  const isRevealed = !hidden || revealed.includes(index);
+                  return (
+                    <li key={index} className="px-3 py-2.5 sm:px-5">
+                      {isRevealed ? (
+                        <p lang="ar" dir="rtl" className="min-h-11 font-arabic text-[1.75rem] leading-[2] text-[#1F1C18] sm:text-[2rem]">
+                          {line.map((verse, verseIndex) => (
+                            <span key={verseIndex}>
+                              {verse.text}
+                              {verse.number !== undefined && <bdi className="ms-1 text-sm text-[#7A1830]">﴿{verse.number.toLocaleString('ar-EG')}﴾</bdi>}
+                              {verseIndex < line.length - 1 && ' '}
+                            </span>
+                          ))}
+                        </p>
+                      ) : (
+                        <button type="button" className="flex min-h-11 w-full items-center gap-2 text-left text-sm font-semibold text-[#064E3B]" onClick={() => {
+                          setRevealed((previous) => [...previous, index]);
+                        }}>
+                          <Eye size={16} aria-hidden="true" />
+                          {index + 1}. satırı göster
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+              </section>
+            );
+          })}
 
           {!isSurah && (
             <details className="mt-4 rounded-lg bg-[#FAF7F0] px-3 py-2 text-sm text-[#575047]" key={id}>
