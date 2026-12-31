@@ -34,6 +34,7 @@ takeSharedEzber();
 import { BadgesSection } from './components/BadgesSection';
 import { RehearsalDesk } from './components/RehearsalDesk';
 import type { RehearsalType } from './storage/rehearsals';
+import { useKalici } from './useKalici';
 
 type AppView = 'home' | 'course' | 'audio' | 'quiz' | 'sources' | 'backup' | 'memorization' | 'rehearsal';
 
@@ -86,12 +87,12 @@ const ACCENT_STYLES = {
 };
 
 export default function App() {
-  const [view, setView] = useState<AppView>(() =>
+  const [view, setView] = useKalici<AppView>('view', () =>
     new URLSearchParams(window.location.search).get('ders') === 'ezber' ? 'memorization' : 'home',
-  );
-  const [activeModuleIdx, setActiveModuleIdx] = useState(0);
-  const [activeCardIdx, setActiveCardIdx] = useState(0);
-  const [mobileLessonView, setMobileLessonView] = useState<'list' | 'card'>('list');
+  { urlParams: ['ders'] });
+  const [activeModuleIdx, setActiveModuleIdx] = useKalici('module', 0);
+  const [activeCardIdx, setActiveCardIdx] = useKalici('card', 0);
+  const [mobileLessonView, setMobileLessonView] = useKalici<'list' | 'card'>('lesson-view', 'list');
   const [searchQuery, setSearchQuery] = useState('');
   const [day, setDay] = useState(lessonDay);
   const dailyLesson = useMemo(() => pickDailyLesson(MODULES, day), [day]);
