@@ -108,9 +108,10 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const card: LessonCard = moduleData.cards[activeCardIndex] || moduleData.cards[0];
-  const videoMedia = (card.media || []).filter((m) => !m.link && m.video && /^https:\/\//i.test(m.url));
-  const audioMedia = (card.media || []).filter((m) => !m.link && !m.video && /^https:\/\//i.test(m.url));
-  const linkMedia = (card.media || []).filter((m) => m.link && /^https:\/\//i.test(m.url));
+  const uniqueByUrl = (items: NonNullable<LessonCard['media']>) => [...new Map(items.map((item) => [item.url, item])).values()];
+  const videoMedia = uniqueByUrl((card.media || []).filter((m) => !m.link && m.video && /^https:\/\//i.test(m.url)));
+  const audioMedia = uniqueByUrl((card.media || []).filter((m) => !m.link && !m.video && /^https:\/\//i.test(m.url)));
+  const linkMedia = uniqueByUrl((card.media || []).filter((m) => m.link && /^https:\/\//i.test(m.url)));
   const hasMedia = audioMedia.length > 0 || linkMedia.length > 0;
   const effectiveTab: StudyTab = tab === 'medya' && !hasMedia ? 'anlatim' : tab;
 
@@ -647,7 +648,7 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
               {effectiveTab === 'medya' && (
                 <div className="space-y-4">
                   <p className="text-xs text-[#645C52] leading-relaxed">
-                    Doğrulanmış ses kayıtları çevrimiçi olarak haricî sunuculardan çalınır. Oynatma sağlanamazsa kaydın bulunduğu orijinal sayfayı açabilirsiniz.
+                    Bu bölüm yalnızca ses kayıtlarını ve yazılı kaynak bağlantılarını içerir. Video dersler ayrı sekmededir.
                   </p>
 
                   {audioMedia.map((track) => (
