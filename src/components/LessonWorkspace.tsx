@@ -425,7 +425,7 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
                   {directMedia.length > 0 && (
                     <div className="space-y-2.5 pt-1">
                       <div className="text-xs font-semibold text-[#064E3B]">
-                        Sesli okuma ({directMedia.length})
+                        Ses ve video ({directMedia.length})
                       </div>
                       <div className="space-y-3">
                         {directMedia.map((track) => (
