@@ -6,6 +6,7 @@ export const VoiceRecorderPractice: React.FC<{ onOpenRehearsal?: () => void }> =
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [seconds, setSeconds] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [selfCheck, setSelfCheck] = useState<Record<string, boolean>>({});
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -110,6 +111,7 @@ export const VoiceRecorderPractice: React.FC<{ onOpenRehearsal?: () => void }> =
     setAudioUrl(null);
     setSeconds(0);
     setErrorMsg(null);
+    setSelfCheck({});
   };
 
   const formatTime = (sec: number) => {
@@ -126,7 +128,7 @@ export const VoiceRecorderPractice: React.FC<{ onOpenRehearsal?: () => void }> =
             Sesli okuma ve nefes provası
           </h4>
           <p className="text-xs text-[#645C52] mt-0.5">
-            Kendi okuyuşunuzu yalnızca bu cihazda geçici olarak kaydedip mahreç ve nefes dengenizi dinleyebilirsiniz.
+            Kendi okuyuşunuzu bu cihazda geçici olarak kaydedip dinleyin. Aşağıdaki kontrol listesi öz değerlendirme içindir; otomatik mahreç veya tecvid puanı vermez.
           </p>
         </div>
 
@@ -183,6 +185,31 @@ export const VoiceRecorderPractice: React.FC<{ onOpenRehearsal?: () => void }> =
             Kaydı sil
           </button>
         </div>
+      )}
+
+      {audioUrl && status === 'idle' && (
+        <section className="mt-3 rounded-lg border border-[#E5DEC9] bg-white p-3" aria-label="Sesli okuma öz değerlendirmesi">
+          <h5 className="text-sm font-semibold text-[#1F1C18]">Dinlerken kendini değerlendir</h5>
+          <p className="mt-1 text-xs text-[#645C52]">Her maddeyi kaydı dinledikten sonra işaretle.</p>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            {[
+              ['clarity', 'Harfler ve kelimeler anlaşılırdı.'],
+              ['rules', 'Tecvid ve uzatma kurallarına dikkat ettim.'],
+              ['breath', 'Nefes ve durak yerlerini korudum.'],
+              ['pace', 'Ses ve okuma hızım dengeliydi.'],
+            ].map(([id, label]) => (
+              <label key={id} className="flex items-start gap-2 text-xs text-[#1F1C18]">
+                <input type="checkbox" checked={Boolean(selfCheck[id])}
+                  onChange={(event) => setSelfCheck((previous) => ({ ...previous, [id]: event.target.checked }))}
+                  className="mt-0.5 accent-[#064E3B]" />
+                {label}
+              </label>
+            ))}
+          </div>
+          <p className="mt-2 text-xs font-semibold text-[#064E3B]">
+            {Object.values(selfCheck).filter(Boolean).length}/4 öz değerlendirme maddesi tamamlandı.
+          </p>
+        </section>
       )}
     </div>
   );
