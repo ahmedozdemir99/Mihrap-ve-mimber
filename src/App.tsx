@@ -727,7 +727,7 @@ export default function App() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-5">
                   {MODULES.map((m) => {
                     const doneCount = m.cards.filter((_, cIdx) =>
                       Boolean(completed[`${m.index}:${cIdx}`])
@@ -744,7 +744,7 @@ export default function App() {
                       >
                         <div>
                           <div className={`h-1.5 w-full ${accent.bar}`} />
-                          <div className="p-5">
+                          <div className="p-3 sm:p-5">
                             <div className="flex items-center justify-between gap-2 text-xs text-[#645C52]">
                               <span className={`font-semibold font-mono-num ${accent.label}`}>
                                 Modül {m.index + 1}
@@ -754,28 +754,28 @@ export default function App() {
                               </span>
                             </div>
 
-                            <h3 className="mt-2 text-xl font-bold text-[#1F1C18] group-hover:text-[#064E3B] transition-colors leading-snug">
+                            <h3 className="mt-2 text-base sm:text-xl font-bold text-[#1F1C18] group-hover:text-[#064E3B] transition-colors leading-snug">
                               {m.title}
                             </h3>
-                            <p className="mt-2 text-xs sm:text-sm text-[#575047] leading-relaxed">
+                            <p className="mt-1.5 text-[11px] sm:text-sm text-[#575047] leading-snug sm:leading-relaxed line-clamp-3">
                               {m.intro}
                             </p>
                           </div>
                         </div>
 
-                        <div className="px-5 pb-5 pt-2 space-y-3">
+                        <div className="px-3 sm:px-5 pb-3 sm:pb-5 pt-1.5 sm:pt-2 space-y-2 sm:space-y-3">
                           <div className="h-1.5 rounded-full bg-[#EFE9DA] overflow-hidden">
                             <div
                               className={`h-full ${accent.bar} transition-all duration-300`}
                               style={{ width: `${pct}%` }}
                             />
                           </div>
-                          <div className="flex items-center justify-between text-xs font-semibold text-[#1F1C18]">
+                          <div className="flex items-center justify-between gap-1 text-[10px] sm:text-xs font-semibold text-[#1F1C18]">
                             <span className="text-[#645C52] font-normal font-mono-num">
                               {doneCount}/{m.cards.length} tamamlandı
                             </span>
                             <span className="inline-flex items-center gap-1 text-[#064E3B]">
-                              Çalışmaya başla
+                              Başla
                               <ArrowRight
                                 className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform"
                                 aria-hidden="true"
