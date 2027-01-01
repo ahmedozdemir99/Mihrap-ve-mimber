@@ -108,7 +108,10 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const card: LessonCard = moduleData.cards[activeCardIndex] || moduleData.cards[0];
-  const hasMedia = Boolean(card.media && card.media.length > 0);
+  const videoMedia = (card.media || []).filter((m) => !m.link && m.video && /^https:\/\//i.test(m.url));
+  const audioMedia = (card.media || []).filter((m) => !m.link && !m.video && /^https:\/\//i.test(m.url));
+  const linkMedia = (card.media || []).filter((m) => m.link && /^https:\/\//i.test(m.url));
+  const hasMedia = audioMedia.length > 0 || linkMedia.length > 0;
   const effectiveTab: StudyTab = tab === 'medya' && !hasMedia ? 'anlatim' : tab;
 
   const isDone = (cIdx: number) => Boolean(completed[`${moduleData.index}:${cIdx}`]);
@@ -146,12 +149,6 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
 
   const cleanTitle = (t: string) => t.replace(/^\d+\s*[·.\-]\s*/, '');
 
-  const directMedia = (card.media || []).filter(
-    (m) => !m.link && /^https:\/\//i.test(m.url)
-  );
-  const linkMedia = (card.media || []).filter(
-    (m) => m.link && /^https:\/\//i.test(m.url)
-  );
 
   return (
     <div className="space-y-6">
@@ -313,7 +310,7 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
         >
           {/* Tabs */}
           <div
-            className="grid grid-cols-2 sm:grid-cols-3 gap-1 w-full rounded-xl border border-[#E5DEC9] bg-[#F3EDE0] p-1"
+            className="grid grid-cols-3 sm:grid-cols-4 gap-1 w-full rounded-xl border border-[#E5DEC9] bg-[#F3EDE0] p-1"
             role="tablist"
           >
             {(
@@ -378,14 +375,16 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
               {/* TAB 1: ANLATIM */}
               {effectiveTab === 'anlatim' && (
                 <div className="space-y-5">
-                  {directMedia.length > 0 && (
+                  {videoMedia.length > 0 ? (
                     <div className="space-y-3">
-                      <div className="text-xs font-semibold text-[#064E3B]">Video dersler ({directMedia.length})</div>
+                      <div className="text-xs font-semibold text-[#064E3B]">Bu derse ait video ({videoMedia.length})</div>
                       <div className="grid gap-3 sm:grid-cols-2">
-                        {directMedia.map((track) => (
-                          <LessonRecording key={track.url} track={track} />
-                        ))}
+                        {videoMedia.map((track) => <LessonRecording key={track.url} track={track} />)}
                       </div>
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-[#E5DEC9] bg-[#FAF7F0] p-4 text-sm leading-relaxed text-[#575047]">
+                      Bu ders için doğrulanmış, doğrudan ilişkili bir video henüz eklenmedi. Alakasız video gösterilmez; aşağıdaki ders notu ve uygulama adımlarıyla devam edebilirsiniz.
                     </div>
                   )}
 
@@ -651,7 +650,7 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
                     Doğrulanmış ses kayıtları çevrimiçi olarak haricî sunuculardan çalınır. Oynatma sağlanamazsa kaydın bulunduğu orijinal sayfayı açabilirsiniz.
                   </p>
 
-                  {directMedia.map((track) => (
+                  {audioMedia.map((track) => (
                     <LessonRecording key={track.url} track={track} />
                   ))}
 
