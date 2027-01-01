@@ -313,7 +313,7 @@ export function MemorizationView({ completed, onToggleComplete }: Props) {
               <section key={partIndex} className="mt-4">
                 {lines.length > 4 && (
                   <h3 className="text-sm font-bold text-[#064E3B]">
-                    {partIndex + 1}. parça · {start + 1}–{Math.min(start + 4, lines.length)}. satırlar
+                    {partIndex + 1}. parça · {start + 1 === lines.length ? `${start + 1}. satır` : `${start + 1}–${Math.min(start + 4, lines.length)}. satırlar`}
                   </h3>
                 )}
               <ol start={start + 1} className="mt-2 divide-y divide-[#E5DEC9] overflow-hidden rounded-xl border border-[#E5DEC9] bg-[#FAF7F0]">

@@ -52,6 +52,21 @@ function LessonRecording({ track }: { track: MediaItem }) {
     return <AudioPlayerBox title={track.name} url={track.url} fallback={track.fallback} />;
   }
 
+  if (track.url.includes('youtube-nocookie.com/embed/')) {
+    return (
+      <figure className="rounded-xl border border-[#E5DEC9] bg-white p-3">
+        <figcaption className="text-sm font-semibold text-[#064E3B]">{track.name}</figcaption>
+        <iframe src={track.url} title={track.name} loading="lazy" allowFullScreen
+          allow="fullscreen; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin"
+          className="mt-2 aspect-video w-full rounded-lg bg-black" />
+        <a href={track.fallback} target="_blank" rel="noopener noreferrer"
+          className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#7A1830] underline">
+          YouTube’da aç <ExternalLink className="size-3" aria-hidden="true" />
+        </a>
+      </figure>
+    );
+  }
+
   return (
     <details className="rounded-xl border border-[#E5DEC9] bg-white p-4">
       <summary className="cursor-pointer text-sm font-semibold text-[#064E3B]">{track.name}</summary>

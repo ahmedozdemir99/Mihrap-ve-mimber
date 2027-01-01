@@ -15,6 +15,7 @@ const remainingShortSurahs = MEMORIZATION_SURAHS
 
 export const JOURNEY_STAGES = [
   { title: 'Fâtiha ile başlangıç', description: 'Fâtiha ve kısa sûrelerle okuma, gizleme ve tekrar düzenini kur.', lessons: surahIds(firstSurahs) },
+  { title: 'Namaz duaları ve aşr-ı şerifler', description: 'Sübhâneke, Ettehiyyâtü, Kunut ve cemaate okunan aşır bölümlerini çalış.', lessons: [...prayerIds('namaz'), ...prayerIds('asir')] },
   { title: 'Güne eşlik eden zikirler', description: 'Uyku, uyanma ve yemek dualarıyla kısa tesbihleri çalış.', lessons: firstDhikr },
   { title: 'Duhâ’ya doğru', description: 'Kalan kısa sûreleri sırayla tamamla.', lessons: surahIds(remainingShortSurahs) },
   { title: 'Günlük dua alışkanlığı', description: 'Abdest, namaz, sabah ve akşam, yolculuk ve günlük hayattan dualar.', lessons: prayerIds('daily').filter((id) => !firstDhikr.includes(id)) },

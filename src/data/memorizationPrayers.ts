@@ -1,8 +1,11 @@
 import { DAILY_DHIKR_LESSONS } from './dailyDhikrLessons';
 import { HATIM_LESSONS } from './hatimLessons';
+import { NAMAZ_ASIR_LESSONS } from './namazAsirLessons';
 import { quranPassage } from './memorization';
 
 export const PRAYER_GROUPS = [
+  { id: 'namaz', label: 'Namaz duaları' },
+  { id: 'asir', label: 'Aşr-ı şerifler' },
   { id: 'daily', label: 'Günlük dualar ve zikirler' },
   { id: 'prophets', label: 'Peygamber duaları' },
   { id: 'quran', label: 'Kur’an’dan dualar' },
@@ -217,4 +220,5 @@ export const PRAYER_LESSONS: PrayerLesson[] = [
   { id: 'salavat-abd-resul', group: 'salawat', title: 'Allah’ın kulu ve elçisi Muhammed’e salavat', source: 'Buhârî, 6358', url: sunnah + 'bukhari:6358',
     lines: ['اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ عَبْدِكَ وَرَسُولِكَ', 'كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ', 'وَبَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ', 'كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَآلِ إِبْرَاهِيمَ'], meaning: 'Allah’ım, İbrâhim’e salât ettiğin gibi kulun ve elçin Muhammed’e salât eyle. İbrâhim’e ve ailesine bereket verdiğin gibi Muhammed’e ve ailesine bereket ver.' },
   ...HATIM_LESSONS,
+  ...NAMAZ_ASIR_LESSONS,
 ];

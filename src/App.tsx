@@ -25,6 +25,7 @@ import { toLocalDateKey, WeeklyProgressChart } from './components/WeeklyProgress
 import { MEMORIZATION_LESSON_IDS } from './data/memorization';
 import { PRAYER_LESSONS } from './data/memorizationPrayers';
 import { JOURNEY_FINAL_ID, JOURNEY_REVIEW_LESSONS, LEGACY_HATIM_ID, reviewCompletionId } from './data/memorizationJourney';
+import { QualificationChecklist } from './components/QualificationChecklist';
 import { MemorizationView } from './components/MemorizationView';
 import { applyLessons, arrived, clearEzberShare, mergeEzberShare, takeSharedEzber } from './data/evrenEzber';
 import { confirmLeaveRehearsal } from './rehearsalGuard';
@@ -719,7 +720,7 @@ export default function App() {
                     Eğitim Modülleri
                   </h2>
                   <span className="text-xs text-[#645C52] font-mono-num">
-                    6 ana modül · {totalLessons} ders kartelası
+                    {MODULES.length} ana modül · {totalLessons} ders kartelası
                   </span>
                 </div>
 
@@ -797,6 +798,8 @@ export default function App() {
                 <BadgesSection badges={badges} />
               </>
             )}
+
+            <QualificationChecklist checks={practiceChecks} onToggle={togglePracticeStep} onOpenTests={() => navigateTo('quiz')} />
 
             {/* Educational Notice */}
             <section className="rounded-xl border border-[#E5DEC9] bg-[#FBF6EA] p-4 text-xs sm:text-sm text-[#4A3E2A] leading-relaxed">
