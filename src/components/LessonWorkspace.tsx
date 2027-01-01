@@ -18,7 +18,7 @@ import { AudioPlayerBox } from './AudioPlayerBox';
 import { VoiceRecorderPractice } from './VoiceRecorderPractice';
 import { RehearsalTracker } from './RehearsalTracker';
 
-type StudyTab = 'anlatim' | 'arapca' | 'prova' | 'medya';
+type StudyTab = 'video' | 'anlatim' | 'arapca' | 'prova' | 'medya';
 type ArabicSize = 'sm' | 'md' | 'lg';
 
 interface LessonWorkspaceProps {
@@ -60,13 +60,14 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
   onUpdateNote,
   onJumpToModule,
 }) => {
-  const [tab, setTab] = useState<StudyTab>('anlatim');
+  const [tab, setTab] = useState<StudyTab>('video');
   const [arabicSize, setArabicSize] = useState<ArabicSize>('md');
   const [hideTranslit, setHideTranslit] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const card: LessonCard = moduleData.cards[activeCardIndex] || moduleData.cards[0];
   const hasMedia = Boolean(card.media && card.media.length > 0);
+  const videoId = card.id === 'm5-c4' ? 'CUJfrsDPj6M' : null;
   const effectiveTab: StudyTab = tab === 'medya' && !hasMedia ? 'anlatim' : tab;
 
   const isDone = (cIdx: number) => Boolean(completed[`${moduleData.index}:${cIdx}`]);
@@ -165,7 +166,7 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
           <div className="text-xs font-semibold text-[#645C52] mb-2.5">
             İbadet ve görev akışı
           </div>
-          <ol className="flex flex-wrap items-center gap-y-2 gap-x-1.5 text-xs">
+          <ol className="flex flex-nowrap items-center gap-x-1.5 overflow-x-auto pb-1 text-xs">
             {moduleData.flow.map((step, idx) => (
               <li key={step} className="inline-flex items-center gap-1.5">
                 <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5DEC9] bg-[#FAF7F0] px-2.5 py-1 text-[#1F1C18] font-medium">
@@ -205,7 +206,7 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
                   type="button"
                   onClick={() => {
                     onSelectCard(idx);
-                    setTab('anlatim');
+                    setTab('video');
                   }}
                   className={`w-full text-left rounded-xl border p-3.5 flex items-center gap-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064E3B] ${
                     selected
@@ -257,14 +258,15 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
         >
           {/* Tabs */}
           <div
-            className="inline-flex flex-wrap sm:flex-nowrap w-full rounded-xl border border-[#E5DEC9] bg-[#F3EDE0] p-1 gap-1"
+            className="grid grid-cols-2 sm:grid-cols-3 gap-1 w-full rounded-xl border border-[#E5DEC9] bg-[#F3EDE0] p-1"
             role="tablist"
           >
             {(
               [
-                { id: 'anlatim', label: 'Anlatım' },
+                { id: 'video', label: 'Video ders' },
+                { id: 'anlatim', label: 'Konu anlatımı' },
                 { id: 'arapca', label: 'Arapça & Okunuş' },
-                { id: 'prova', label: `Uygulama (${checkedStepCount}/${practiceSteps.length})` },
+                { id: 'prova', label: `Uygulama ${checkedStepCount}/${practiceSteps.length}` },
                 ...(hasMedia ? [{ id: 'medya', label: 'Ses / Kaynak' }] : []),
               ] as { id: StudyTab; label: string }[]
             ).map((t) => {
@@ -276,7 +278,7 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setTab(t.id)}
-                  className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#064E3B] ${
+                  className={`min-h-11 w-full px-2 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#064E3B] ${
                     active
                       ? 'bg-white text-[#1F1C18] shadow-xs'
                       : 'text-[#575047] hover:text-[#1F1C18]'
@@ -319,6 +321,31 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
             </header>
 
             <div className="p-5 sm:p-6 space-y-5">
+
+              {effectiveTab === 'video' && (
+                <div className="space-y-4">
+                  {videoId ? (
+                    <>
+                      <div>
+                        <p className="text-xs font-semibold text-[#7A1830]">DİYANET TV · UYGULAMALI ANLATIM</p>
+                        <h4 className="mt-1 text-lg font-bold text-[#1F1C18]">Vakit ezanlarının makamları</h4>
+                        <p className="mt-1 text-sm text-[#575047]">Bu video, makam ve ses eğitimi dersine doğrudan eşleştirilmiştir.</p>
+                      </div>
+                      <div className="aspect-video overflow-hidden rounded-xl bg-black">
+                        <iframe className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${videoId}`} title="Vakit ezanları hangi makamlarda okunur? Uygulamalı anlatım — Diyanet TV" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
+                      </div>
+                      <a href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#D4CBB4] bg-white px-4 py-2 text-sm font-semibold text-[#064E3B]">YouTube'da aç</a>
+                    </>
+                  ) : (
+                    <div className="rounded-xl border border-[#E5DEC9] bg-[#FAF7F0] p-5 space-y-2">
+                      <h4 className="font-semibold text-[#1F1C18]">Bu derse özel video henüz eklenmedi</h4>
+                      <p className="text-sm leading-relaxed text-[#575047]">Alakasız veya tekrar eden video göstermiyoruz. Doğrulanmış video bulunana kadar konu anlatımı, Arapça metin, ses kaydı veya uygulama adımlarından ilerleyebilirsiniz.</p>
+                      <button type="button" onClick={() => setTab(card.ar ? 'arapca' : hasMedia ? 'medya' : 'anlatim')} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#064E3B] px-4 py-2 text-sm font-semibold text-white">Uygun ders içeriğine geç</button>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* TAB 1: ANLATIM */}
               {effectiveTab === 'anlatim' && (
                 <div className="space-y-5">
