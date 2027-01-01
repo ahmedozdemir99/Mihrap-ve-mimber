@@ -231,11 +231,15 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
       {MODULE_TESTS[moduleData.id] && (
         <section className="rounded-2xl border border-[#E5DEC9] bg-[#FBF6EA] p-4" aria-label="Bölüm sınavları">
           <div className="text-sm font-bold text-[#1F1C18]">Bu bölümün sınavları</div>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2.5 items-stretch">
             {MODULE_TESTS[moduleData.id].map((id) => (
-              <button key={id} type="button" onClick={() => onOpenTest(id)}
-                className="min-h-11 rounded-lg bg-[#064E3B] px-3.5 py-2 text-left text-xs font-semibold text-white">
-                {KNOWLEDGE_TESTS.find((item) => item.id === id)?.title}
+              <button
+                key={id}
+                type="button"
+                onClick={() => onOpenTest(id)}
+                className="flex min-h-[3.75rem] w-full items-center justify-center rounded-xl bg-[#064E3B] px-3 py-3 text-center text-xs font-semibold leading-snug text-white transition-colors hover:bg-[#086149] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1830]"
+              >
+                <span className="line-clamp-2">{KNOWLEDGE_TESTS.find((item) => item.id === id)?.title}</span>
               </button>
             ))}
           </div>
