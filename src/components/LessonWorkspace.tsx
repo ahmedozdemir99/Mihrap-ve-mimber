@@ -207,7 +207,7 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
           <div className="text-xs font-semibold text-[#645C52] mb-2.5">
             İbadet ve görev akışı
           </div>
-          <ol className="flex flex-wrap items-center gap-y-2 gap-x-1.5 text-xs">
+          <ol className="flex flex-nowrap items-center gap-x-1.5 overflow-x-auto pb-1 text-xs">
             {moduleData.flow.map((step, idx) => (
               <li key={step} className="inline-flex items-center gap-1.5">
                 <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5DEC9] bg-[#FAF7F0] px-2.5 py-1 text-[#1F1C18] font-medium">
@@ -313,14 +313,14 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
         >
           {/* Tabs */}
           <div
-            className="inline-flex flex-wrap sm:flex-nowrap w-full rounded-xl border border-[#E5DEC9] bg-[#F3EDE0] p-1 gap-1"
+            className="grid grid-cols-2 sm:grid-cols-3 gap-1 w-full rounded-xl border border-[#E5DEC9] bg-[#F3EDE0] p-1"
             role="tablist"
           >
             {(
               [
                 { id: 'anlatim', label: 'Video ders' },
                 ...(card.ar ? [{ id: 'arapca', label: 'Arapça & Okunuş' }] : []),
-                { id: 'prova', label: `Uygulama (${checkedStepCount}/${practiceSteps.length})` },
+                { id: 'prova', label: `Uygulama ${checkedStepCount}/${practiceSteps.length}` },
                 ...(hasMedia ? [{ id: 'medya', label: 'Ses / Kaynak' }] : []),
               ] as { id: StudyTab; label: string }[]
             ).map((t) => {
@@ -332,7 +332,7 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setTab(t.id)}
-                  className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#064E3B] ${
+                  className={`min-h-11 w-full px-2 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#064E3B] ${
                     active
                       ? 'bg-white text-[#1F1C18] shadow-xs'
                       : 'text-[#575047] hover:text-[#1F1C18]'
