@@ -10,12 +10,18 @@ export const VoiceRecorderPractice: React.FC = () => {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<number | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
 
   useEffect(() => {
     return () => {
-      if (timerRef.current) window.clearInterval(timerRef.current);
-      if (audioUrl) URL.revokeObjectURL(audioUrl);
+      if (timerRef.current !== null) window.clearInterval(timerRef.current);
+      if (mediaRecorderRef.current?.state === 'recording') mediaRecorderRef.current.stop();
+      streamRef.current?.getTracks().forEach((track) => track.stop());
     };
+  }, []);
+
+  useEffect(() => {
+    return () => { if (audioUrl) URL.revokeObjectURL(audioUrl); };
   }, [audioUrl]);
 
   const startRecording = async () => {
@@ -27,6 +33,12 @@ export const VoiceRecorderPractice: React.FC = () => {
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (typeof MediaRecorder === 'undefined') {
+        stream.getTracks().forEach((track) => track.stop());
+        setErrorMsg('Bu tarayıcı ses kaydını desteklemiyor.');
+        return;
+      }
+      streamRef.current = stream;
       const recorder = new MediaRecorder(stream);
       chunksRef.current = [];
 
@@ -36,9 +48,9 @@ export const VoiceRecorderPractice: React.FC = () => {
 
       recorder.onstop = () => {
         const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
-        if (audioUrl) URL.revokeObjectURL(audioUrl);
         setAudioUrl(URL.createObjectURL(blob));
         stream.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
       };
 
       mediaRecorderRef.current = recorder;
@@ -59,7 +71,7 @@ export const VoiceRecorderPractice: React.FC = () => {
     if (mediaRecorderRef.current && recording) {
       mediaRecorderRef.current.stop();
       setRecording(false);
-      if (timerRef.current) {
+      if (timerRef.current !== null) {
         window.clearInterval(timerRef.current);
         timerRef.current = null;
       }
@@ -67,7 +79,6 @@ export const VoiceRecorderPractice: React.FC = () => {
   };
 
   const clearRecording = () => {
-    if (audioUrl) URL.revokeObjectURL(audioUrl);
     setAudioUrl(null);
     setSeconds(0);
     setErrorMsg(null);
