@@ -78,7 +78,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
             Bilgi Değerlendirme Testi
           </h2>
           <p className="mt-1 text-sm text-[#575047]">
-            Her bölüm, Kur’an Arapçası ve Osmanlıca için {KNOWLEDGE_TESTS.length} test. Her testte 10 soru ve açıklamalı cevaplar var.
+            Toplam {KNOWLEDGE_TESTS.length} bilgi testi. Her testte 10 soru, anında doğru cevap ve açıklama bulunur.
           </p>
           <p className="mt-2 text-xs font-semibold text-[#064E3B]">{completedCount} / {KNOWLEDGE_TESTS.length} test tamamlandı</p>
         </div>
