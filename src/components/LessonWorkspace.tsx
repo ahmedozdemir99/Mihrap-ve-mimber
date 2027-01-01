@@ -223,38 +223,6 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
         </div>
       </section>
 
-      {/* Guided learning route: learn, understand, listen, practise, assess */}
-      <section className="rounded-2xl border border-[#DCD4C1] bg-[#FAF7F0] p-4 sm:p-5" aria-label="Ders öğrenme rotası">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="text-sm font-bold text-[#1F1C18]">Ders öğrenme rotası</h3>
-            <p className="mt-1 text-xs text-[#645C52]">Sırayla ilerleyin; her aşama aynı dersin içeriğini tamamlar.</p>
-          </div>
-          <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#064E3B]">
-            {checkedStepCount}/{practiceSteps.length} uygulama adımı
-          </span>
-        </div>
-        <div className="mt-3 grid grid-cols-2 sm:grid-cols-5 gap-2">
-          {([
-            { n: '1', title: 'İzle ve oku', detail: 'Video + ders notu', action: () => setTab('anlatim'), done: false },
-            { n: '2', title: 'Metni çalış', detail: card.ar ? 'Arapça ve okunuş' : 'Önemli kavramlar', action: () => setTab(card.ar ? 'arapca' : 'anlatim'), done: false },
-            { n: '3', title: 'Dinle', detail: audioMedia.length ? 'Ses kaydı' : 'Ses kaydı yoksa notu tekrar et', action: () => setTab(hasMedia ? 'medya' : 'anlatim'), done: false },
-            { n: '4', title: 'Uygula', detail: 'Prova ve kontrol listesi', action: () => setTab('prova'), done: checkedStepCount === practiceSteps.length },
-            { n: '5', title: 'Sınav ol', detail: 'Bilgini ölç', action: () => { const ids = MODULE_TESTS[moduleData.id] || []; if (ids[0]) onOpenTest(ids[0]); }, done: false },
-          ]).map((step) => (
-            <button key={step.n} type="button" onClick={step.action}
-              className="flex min-h-[88px] flex-col items-start justify-center rounded-xl border border-[#E5DEC9] bg-white px-3 py-2.5 text-left hover:border-[#064E3B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064E3B]">
-              <span className="text-[11px] font-bold text-[#7A1830]">{step.n}. AŞAMA</span>
-              <span className="mt-1 text-sm font-bold text-[#1F1C18]">{step.title}</span>
-              <span className="mt-0.5 text-[11px] leading-snug text-[#645C52]">{step.detail}</span>
-            </button>
-          ))}
-        </div>
-        {!(MODULE_TESTS[moduleData.id]?.length) && (
-          <p className="mt-3 text-xs text-[#645C52]">Bu modül için henüz bölüm sınavı tanımlanmamış. Sınav aşaması ilgili soru bankası hazırlandığında etkinleşecek.</p>
-        )}
-      </section>
-
       {MODULE_TESTS[moduleData.id] && (
         <section className="rounded-2xl border border-[#E5DEC9] bg-[#FBF6EA] p-4" aria-label="Bölüm sınavları">
           <div className="text-sm font-bold text-[#1F1C18]">Bu bölümün sınavları</div>
