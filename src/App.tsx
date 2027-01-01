@@ -790,6 +790,7 @@ export default function App() {
               </section>
             )}
 
+            <div className="space-y-3">
             {/* D3.js Weekly Training Progress Bar Chart & Badges */}
             {!searchQuery.trim() && (
               <div className="space-y-3">
@@ -821,6 +822,7 @@ export default function App() {
             <section className="rounded-xl border border-[#E5DEC9] bg-[#FBF6EA] p-4 text-xs sm:text-sm text-[#4A3E2A] leading-relaxed">
               İlerlemeniz bu cihazda saklanır. Siteyi açmak, ses kayıtları ve kaynak bağlantıları internet erişimi gerektirir; fıkhî ve mahallî cami uygulamaları için görevli imam-hatibin rehberliği esas alınmalıdır.
             </section>
+            </div>
           </div>
         )}
 
