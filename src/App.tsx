@@ -64,6 +64,7 @@ export default function App() {
   const [activeCardIdx, setActiveCardIdx] = useState(0);
   const [mobileLessonView, setMobileLessonView] = useState<'list' | 'card'>('list');
   const [searchQuery, setSearchQuery] = useState('');
+  const [moreOpen, setMoreOpen] = useState(false);
 
   const [completed, setCompleted] = useState<Record<string, boolean>>(() => {
     try {
@@ -764,38 +765,33 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Mobile Compact Bottom Bar (height ~58px, <10% mobile viewport) */}
-      <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#E5DEC9] bg-white/95 backdrop-blur-sm px-2 py-1.5 grid grid-cols-6 gap-1"
-        aria-label="Mobil alt menü"
-      >
-        {(
-          [
+
+      {/* Simplified mobile navigation */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#E5DEC9] bg-white/95 backdrop-blur-sm px-3 py-2" aria-label="Mobil alt menü">
+        {moreOpen && (
+          <div className="absolute bottom-full inset-x-3 mb-2 grid grid-cols-3 gap-2 rounded-xl border border-[#E5DEC9] bg-white p-3 shadow-lg">
+            {([
+              { id: 'audio', label: 'Ses arşivi', icon: Headphones },
+              { id: 'sources', label: 'Kaynaklar', icon: BookOpen },
+              { id: 'backup', label: 'Yedekleme', icon: Download },
+            ] as { id: AppView; label: string; icon: React.ComponentType<{ className?: string }> }[]).map((item) => {
+              const Icon = item.icon;
+              return <button key={item.id} type="button" onClick={() => { navigateTo(item.id); setMoreOpen(false); }} className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg bg-[#FAF7F0] px-2 py-2 text-xs font-semibold text-[#4E473E]"><Icon className="h-5 w-5" aria-hidden="true" /><span>{item.label}</span></button>;
+            })}
+          </div>
+        )}
+        <div className="grid grid-cols-4 gap-2">
+          {([
             { id: 'home', label: 'Modüller', icon: Layers },
             { id: 'ezber', label: 'Ezber', icon: BookMarked },
-            { id: 'audio', label: 'Ses', icon: Headphones },
-            { id: 'quiz', label: 'Test', icon: CheckCircle2 },
-            { id: 'sources', label: 'Kaynak', icon: BookOpen },
-            { id: 'backup', label: 'Yedek', icon: Download },
-          ] as { id: AppView; label: string; icon: React.ComponentType<{ className?: string }> }[]
-        ).map((item) => {
-          const Icon = item.icon;
-          const active =
-            view === item.id || (item.id === 'home' && view === 'course');
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => navigateTo(item.id)}
-              className={`flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${
-                active ? 'text-[#7A1830] bg-[#FAF7F0]' : 'text-[#575047]'
-              }`}
-            >
-              <Icon className="w-4 h-4 mb-0.5" aria-hidden="true" />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
+            { id: 'quiz', label: 'Sınav', icon: CheckCircle2 },
+          ] as { id: AppView; label: string; icon: React.ComponentType<{ className?: string }> }[]).map((item) => {
+            const Icon = item.icon;
+            const active = view === item.id || (item.id === 'home' && view === 'course');
+            return <button key={item.id} type="button" onClick={() => { navigateTo(item.id); setMoreOpen(false); }} className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold ${active ? 'bg-[#FAF7F0] text-[#7A1830]' : 'text-[#575047]'}`}><Icon className="h-5 w-5" aria-hidden="true" /><span>{item.label}</span></button>;
+          })}
+          <button type="button" aria-expanded={moreOpen} onClick={() => setMoreOpen((v) => !v)} className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold ${moreOpen || ['audio','sources','backup'].includes(view) ? 'bg-[#FAF7F0] text-[#7A1830]' : 'text-[#575047]'}`}><Layers className="h-5 w-5" aria-hidden="true" /><span>Diğer</span></button>
+        </div>
       </nav>
     </div>
   );
