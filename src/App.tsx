@@ -792,17 +792,30 @@ export default function App() {
 
             {/* D3.js Weekly Training Progress Bar Chart & Badges */}
             {!searchQuery.trim() && (
-              <>
-                <WeeklyProgressChart
-                  dailyActivity={dailyActivity}
-                  totalCompletedLessons={completedLessonsCount}
-                  totalLessons={totalLessons}
-                />
-                <BadgesSection badges={badges} />
-              </>
+              <div className="space-y-3">
+                <details className="rounded-2xl border border-[#E5DEC9] bg-white p-4">
+                  <summary className="cursor-pointer text-sm font-bold text-[#064E3B]">Haftalık ilerleme grafiği</summary>
+                  <div className="mt-3">
+                    <WeeklyProgressChart
+                      dailyActivity={dailyActivity}
+                      totalCompletedLessons={completedLessonsCount}
+                      totalLessons={totalLessons}
+                    />
+                  </div>
+                </details>
+                <details className="rounded-2xl border border-[#E5DEC9] bg-white p-4">
+                  <summary className="cursor-pointer text-sm font-bold text-[#064E3B]">Rozetler ve başarılar</summary>
+                  <div className="mt-3"><BadgesSection badges={badges} /></div>
+                </details>
+              </div>
             )}
 
-            <QualificationChecklist checks={practiceChecks} onToggle={togglePracticeStep} onOpenTests={() => navigateTo('quiz')} />
+            <details className="rounded-2xl border border-[#E5DEC9] bg-white p-4">
+              <summary className="cursor-pointer text-sm font-bold text-[#064E3B]">Yeterlilik kontrol listesi</summary>
+              <div className="mt-3">
+                <QualificationChecklist checks={practiceChecks} onToggle={togglePracticeStep} onOpenTests={() => navigateTo('quiz')} />
+              </div>
+            </details>
 
             {/* Educational Notice */}
             <section className="rounded-xl border border-[#E5DEC9] bg-[#FBF6EA] p-4 text-xs sm:text-sm text-[#4A3E2A] leading-relaxed">
