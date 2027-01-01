@@ -7,6 +7,7 @@ export type MediaItem = {
 };
 
 export type LessonCard = {
+  writing?: string[];
   id: string;
   t: string;
   kind: string;

@@ -18,6 +18,8 @@ import type { LessonCard, MediaItem, ModuleData } from '../types/academy';
 import { AudioPlayerBox } from './AudioPlayerBox';
 import { VoiceRecorderPractice } from './VoiceRecorderPractice';
 import { RehearsalTracker } from './RehearsalTracker';
+import { RikaPad } from './RikaPad';
+import { KNOWLEDGE_TESTS, MODULE_TESTS } from '../data/knowledgeTests';
 
 type StudyTab = 'anlatim' | 'arapca' | 'prova' | 'medya';
 type ArabicSize = 'sm' | 'md' | 'lg';
@@ -39,6 +41,7 @@ interface LessonWorkspaceProps {
   onResetPracticeSteps: (cardId: string, stepCount: number) => void;
   onUpdateNote: (cardId: string, text: string) => void;
   onJumpToModule: (moduleIdx: number, cardIdx?: number) => void;
+  onOpenTest: (testId: string) => void;
 }
 
 const ARABIC_SIZE_CLASS: Record<ArabicSize, string> = {
@@ -97,6 +100,7 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
   onResetPracticeSteps,
   onUpdateNote,
   onJumpToModule,
+  onOpenTest,
 }) => {
   const [tab, setTab] = useState<StudyTab>(initialTab);
   const [arabicSize, setArabicSize] = useState<ArabicSize>('md');
@@ -175,7 +179,7 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="max-w-2xl">
             <div className="text-xs font-medium text-[#7A1830]">
-              Modül 0{moduleData.index + 1} · Hanefî Uygulama Rehberi
+              Modül {moduleData.index + 1}
             </div>
             <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-[#1F1C18] tracking-tight">
               {moduleData.title}
@@ -220,6 +224,20 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
           </ol>
         </div>
       </section>
+
+      {MODULE_TESTS[moduleData.id] && (
+        <section className="rounded-2xl border border-[#E5DEC9] bg-[#FBF6EA] p-4" aria-label="Bölüm sınavları">
+          <div className="text-sm font-bold text-[#1F1C18]">Bu bölümün sınavları</div>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {MODULE_TESTS[moduleData.id].map((id) => (
+              <button key={id} type="button" onClick={() => onOpenTest(id)}
+                className="min-h-11 rounded-lg bg-[#064E3B] px-3.5 py-2 text-left text-xs font-semibold text-white">
+                {KNOWLEDGE_TESTS.find((item) => item.id === id)?.title}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Main 2-Column Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -300,8 +318,8 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
           >
             {(
               [
-                { id: 'anlatim', label: 'Anlatım' },
-                { id: 'arapca', label: 'Arapça & Okunuş' },
+                { id: 'anlatim', label: 'Video ders' },
+                ...(card.ar ? [{ id: 'arapca', label: 'Arapça & Okunuş' }] : []),
                 { id: 'prova', label: `Uygulama (${checkedStepCount}/${practiceSteps.length})` },
                 ...(hasMedia ? [{ id: 'medya', label: 'Ses / Kaynak' }] : []),
               ] as { id: StudyTab; label: string }[]
@@ -360,9 +378,23 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
               {/* TAB 1: ANLATIM */}
               {effectiveTab === 'anlatim' && (
                 <div className="space-y-5">
-                  <div className="text-[15px] leading-relaxed text-[#2D2924] whitespace-pre-line max-w-[70ch]">
-                    {card.body}
-                  </div>
+                  {directMedia.length > 0 && (
+                    <div className="space-y-3">
+                      <div className="text-xs font-semibold text-[#064E3B]">Video dersler ({directMedia.length})</div>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {directMedia.map((track) => (
+                          <LessonRecording key={track.url} track={track} />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {card.writing && <RikaPad key={card.id} samples={card.writing} />}
+
+                  <details className="rounded-xl border border-[#E5DEC9] bg-white p-3">
+                    <summary className="cursor-pointer text-sm font-semibold text-[#064E3B]">Kısa ders notu</summary>
+                    <div className="mt-2 text-[15px] leading-relaxed text-[#2D2924] whitespace-pre-line max-w-[70ch]">{card.body}</div>
+                  </details>
 
                   {card.ar && (
                     <div className="rounded-xl border border-[#E5DEC9] bg-[#FAF7F0] p-4 sm:p-5 space-y-4">
@@ -419,19 +451,6 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
                     <div className="rounded-xl border border-[#E5DEC9] bg-[#FBF6EA] p-4 text-sm text-[#4A3E2A] leading-relaxed">
                       <span className="font-semibold text-[#7A1830]">Fıkhî / Uygulama Notu: </span>
                       {card.tip}
-                    </div>
-                  )}
-
-                  {directMedia.length > 0 && (
-                    <div className="space-y-2.5 pt-1">
-                      <div className="text-xs font-semibold text-[#064E3B]">
-                        Ses ve video ({directMedia.length})
-                      </div>
-                      <div className="space-y-3">
-                        {directMedia.map((track) => (
-                          <LessonRecording key={track.url} track={track} />
-                        ))}
-                      </div>
                     </div>
                   )}
 

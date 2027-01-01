@@ -91,6 +91,7 @@ export default function App() {
   const [view, setView] = useKalici<AppView>('view', () =>
     new URLSearchParams(window.location.search).get('ders') === 'ezber' ? 'memorization' : 'home',
   { urlParams: ['ders'] });
+  const [quizTest, setQuizTest] = useKalici('quiz-test', '1');
   const [activeModuleIdx, setActiveModuleIdx] = useKalici('module', 0);
   const [activeCardIdx, setActiveCardIdx] = useKalici('card', 0);
   const [mobileLessonView, setMobileLessonView] = useKalici<'list' | 'card'>('lesson-view', 'list');
@@ -744,7 +745,7 @@ export default function App() {
                           <div className="p-5">
                             <div className="flex items-center justify-between gap-2 text-xs text-[#645C52]">
                               <span className={`font-semibold font-mono-num ${accent.label}`}>
-                                Modül 0{m.index + 1}
+                                Modül {m.index + 1}
                               </span>
                               <span className="font-mono-num">
                                 {m.cards.length} ders · %{pct}
@@ -833,6 +834,7 @@ export default function App() {
             onResetPracticeSteps={resetPracticeSteps}
             onUpdateNote={handleUpdateNote}
             onJumpToModule={(mIdx, cIdx) => openModule(mIdx, cIdx ?? 0)}
+            onOpenTest={(id) => { setQuizTest(id); navigateTo('quiz'); }}
           />
         )}
 
@@ -860,6 +862,8 @@ export default function App() {
         {view === 'quiz' && (
           <div className="space-y-8">
             <QuizView
+              initialTestId={quizTest}
+              onSelectTest={setQuizTest}
               onQuizAnswer={handleQuizAnswer}
               onQuizComplete={handleQuizComplete}
               bestScores={quizStats.bestScores ?? {}}

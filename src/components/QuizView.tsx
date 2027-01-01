@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
 import { KNOWLEDGE_TESTS } from '../data/knowledgeTests';
 
@@ -10,18 +10,29 @@ interface QuizViewProps {
     total: number;
   }) => void;
   bestScores: Record<string, number>;
+  initialTestId?: string;
+  onSelectTest?: (id: string) => void;
 }
 
 export const QuizView: React.FC<QuizViewProps> = ({
   onQuizAnswer,
   onQuizComplete,
   bestScores,
+  initialTestId,
+  onSelectTest,
 }) => {
-  const [selectedTest, setSelectedTest] = useState(0);
+  const [selectedTest, setSelectedTest] = useState(() => Math.max(0, KNOWLEDGE_TESTS.findIndex(({ id }) => id === initialTestId)));
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [finished, setFinished] = useState(false);
+
+  const testRef = useRef<HTMLAnchorElement>(null);
+  const picked = useRef(Boolean(initialTestId && initialTestId !== KNOWLEDGE_TESTS[0].id));
+  useEffect(() => {
+    // Uzun test listesinde seçilen sınavın sorusuna götür.
+    if (picked.current) testRef.current?.scrollIntoView({ block: 'start' });
+  }, [selectedTest]);
 
   const test = KNOWLEDGE_TESTS[selectedTest];
   const { questions } = test;
@@ -67,7 +78,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
             Bilgi Değerlendirme Testi
           </h2>
           <p className="mt-1 text-sm text-[#575047]">
-            Namaz, Kur’an ve ibadetler üzerine 10 test. Her testte 10 soru ve açıklamalı cevaplar var.
+            Her bölüm, Kur’an Arapçası ve Osmanlıca için {KNOWLEDGE_TESTS.length} test. Her testte 10 soru ve açıklamalı cevaplar var.
           </p>
           <p className="mt-2 text-xs font-semibold text-[#064E3B]">{completedCount} / {KNOWLEDGE_TESTS.length} test tamamlandı</p>
         </div>
@@ -76,7 +87,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5" aria-label="Bilgi testleri">
         {KNOWLEDGE_TESTS.map((item, index) => (
           <button key={item.id} type="button" aria-pressed={index === selectedTest}
-            onClick={() => { if (index !== selectedTest) resetQuiz(index); }}
+            onClick={() => { if (index !== selectedTest) { picked.current = true; resetQuiz(index); onSelectTest?.(item.id); } }}
             className="rounded-xl border border-[#D4CBB4] bg-white p-3 text-left text-sm text-[#1F1C18] hover:border-[#064E3B] aria-pressed:border-[#064E3B] aria-pressed:bg-[#EEF7F3]">
             <span className="block font-semibold">{item.id}. {item.title}</span>
             <span className="mt-1 block text-xs text-[#575047]">
@@ -86,7 +97,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
         ))}
       </div>
 
-      <a href={test.source} target="_blank" rel="noopener noreferrer" className="inline-block text-xs font-semibold text-[#064E3B] underline underline-offset-2">
+      <a ref={testRef} style={{ scrollMarginTop: 80 }} href={test.source} target="_blank" rel="noopener noreferrer" className="inline-block text-xs font-semibold text-[#064E3B] underline underline-offset-2">
         Konunun kaynağını incele
       </a>
 
