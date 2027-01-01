@@ -119,7 +119,7 @@ export const RehearsalTracker: React.FC<RehearsalTrackerProps> = ({ mode }) => {
   ];
 
   const handleTesbihStep = () => {
-    if (tesbihCount < 32) {
+    if (tesbihCount < 33) {
       setTesbihCount((c) => c + 1);
     } else if (tesbihIndex < 2) {
       setTesbihIndex((idx) => (idx + 1) as 0 | 1 | 2);
