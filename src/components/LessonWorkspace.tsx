@@ -105,7 +105,12 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
   const [tab, setTab] = useState<StudyTab>(initialTab);
   const [arabicSize, setArabicSize] = useState<ArabicSize>('md');
   const [hideTranslit, setHideTranslit] = useState(false);
-  const [copiedId, setCopiedId] = useState<string | null>(null);\n  const [lessonPage, setLessonPage] = useState(() => Math.floor(activeCardIndex / 8));\n  const lessonsPerPage = 8;\n  const pageCount = Math.ceil(moduleData.cards.length / lessonsPerPage);\n  const pageCards = moduleData.cards.slice(lessonPage * lessonsPerPage, (lessonPage + 1) * lessonsPerPage);\n  useEffect(() => { setLessonPage(Math.floor(activeCardIndex / lessonsPerPage)); }, [moduleData.id, activeCardIndex]);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [lessonPage, setLessonPage] = useState(() => Math.floor(activeCardIndex / 8));
+  const lessonsPerPage = 8;
+  const pageCount = Math.ceil(moduleData.cards.length / lessonsPerPage);
+  const pageCards = moduleData.cards.slice(lessonPage * lessonsPerPage, (lessonPage + 1) * lessonsPerPage);
+  useEffect(() => { setLessonPage(Math.floor(activeCardIndex / lessonsPerPage)); }, [moduleData.id, activeCardIndex]);
 
   const card: LessonCard = moduleData.cards[activeCardIndex] || moduleData.cards[0];
   const uniqueByUrl = (items: NonNullable<LessonCard['media']>) => [...new Map(items.map((item) => [item.url, item])).values()];
