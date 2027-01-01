@@ -821,4 +821,24 @@ export const OFFICIAL_SOURCES: OfficialSource[] = [
   { key: 'cenaze', label: 'TDV İslâm Ansiklopedisi: Cenaze', description: 'Yıkama, kefen, namaz ve defin hükümleri.', url: 'https://islamansiklopedisi.org.tr/cenaze' },
 ];
 
-for (const m of MODULES) for (const c of m.cards) { const add = EXTRA_VIDEOS[c.id]; if (add) c.media = [...(c.media ?? []), ...add]; }
+// Keep each video unique across the entire academy. Audio and source links are not affected.
+const seenVideoIds = new Set<string>();
+const videoIdFromUrl = (url: string) => {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname.includes('youtu.be')) return parsed.pathname.slice(1).split('/')[0];
+    if (parsed.hostname.includes('youtube.com')) return parsed.searchParams.get('v') || parsed.pathname.split('/').filter(Boolean).pop() || '';
+    return url;
+  } catch { return url; }
+};
+for (const m of MODULES) for (const c of m.cards) {
+  const all = [...(c.media ?? []), ...(EXTRA_VIDEOS[c.id] ?? [])];
+  const unique = all.filter((item) => {
+    if (!item.video) return true;
+    const id = videoIdFromUrl(item.fallback ?? item.url);
+    if (!id || seenVideoIds.has(id)) return false;
+    seenVideoIds.add(id);
+    return true;
+  });
+  c.media = unique;
+}
