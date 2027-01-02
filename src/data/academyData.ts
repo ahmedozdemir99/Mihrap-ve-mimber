@@ -1,3 +1,4 @@
+import { DUTY_MODULES } from './dutyModules';
 import { BAYRAM_HUTBE, CUMA_HUTBE, FEAST_FIRST, HUTBE_ARABIC, HUTBE_SOURCE_PAGE } from './hutbeData';
 import type {
   AudioArchiveEntry,
@@ -996,6 +997,7 @@ const WRITING: Record<string, string[]> = {
   'm19-c4': ['اهل وقوف','دولت عليه','بى چاره','خوش آمدید'],
   'm19-c8': ['معروض داركينه مدر','فرمان','مورخه','امضا'],
 };
+MODULES.push(...DUTY_MODULES);
 const shownVideos = new Set<string>();
 for (const m of MODULES) for (const c of m.cards) {
   const kept = KEPT_VIDEOS[c.id]?.split(' ').filter(Boolean);
