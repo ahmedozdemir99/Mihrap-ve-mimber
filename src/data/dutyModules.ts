@@ -47,4 +47,20 @@ export const DUTY_MODULES: ModuleData[] = [
       ['Yeterlik ve mülakat hazırlığı', 'Hazırlık başlıkları: Kur’an’ı yüzünden ve ezberden okuma, tecvid, ibadet bilgisi, akaid, siyer, hitabet.\nBaşvuru şartları ve sınav konuları değişebilir; güncel ilanı Diyanet’in sitesinden kontrol et.', 'jAoeb6cRxRI', 'Diyanet mülakatında sorulan sorular'],
     ]),
   },
+  {
+    id: 'ilmihal-sorular', index: 23, shortTitle: 'Sık Sorulanlar', title: 'Cemaatin sorduğu ilmihal soruları',
+    intro: 'Temizlik, namaz vakitleri, kaza, itikâf, yemin, umre ve hac konularında görevliye en çok gelen sorular.', accent: 'emerald', flow: [], refs: ['ilmihal'],
+    cards: cards(23, 'İlmihal ve irşad', [
+      ["Abdesti bozan ve bozmayan haller", "Bozanlar (Hanefî): ön ve arkadan çıkan her şey, kan veya irinin çıktığı yerden akması, ağız dolusu kusmak, yatarak veya yaslanarak uyumak, bayılmak, rükûlu secdeli namazda sesli gülmek.\nBaşka mezhepten soran olursa farklı hüküm olabileceğini belirt.", "WSher08tRNQ", "Abdesti bozan şeyler (Hanefî ilmihali)"],
+      ["Mest ve sargı üzerine mesh", "Mest abdestli iken giyilmiş olmalı. Süre mukim için 24, yolcu için 72 saattir ve giydikten sonra abdestin ilk bozulduğu andan başlar.\nSargı üzerine meshte süre sınırı yoktur; yara iyileşince hüküm sona erer.", "Hg0uZH7e3p8", "Mest ve yara üzerine mesh"],
+      ["Özür sahibinin abdesti", "Abdesti bozan hal bir namaz vakti boyunca abdest alıp farzı kılacak kadar kesilmiyorsa kişi özür sahibi olur.\nHer vakit için abdest alır; o vakit içinde özür haliyle abdest bozulmaz, başka bir sebeple bozulur. Vakit çıkınca abdest sona erer.", "VehU5Ft0Slk", "Özür sahibi nasıl abdest alır?"],
+      ["Kerahet vakitleri", "Güneş doğarken, tam tepedeyken ve batarken namaz kılınmaz; o günün ikindi farzı güneş batarken de kılınır.\nFecirden güneş doğana kadar sabah sünneti dışında, ikindi farzından sonra da nafile kılınmaz.", "cW6H_jXceHM", "Kerahet vakitleri (Fatih Kalender)"],
+      ["Kaza namazı", "Farz namazlar ve vitir kaza edilir. Yolculukta kaçan dört rekâtlık farz, mukimken de iki rekât kaza edilir; mukimken kaçan yolculukta dört kılınır.\nSabah namazı o gün öğleden önce kaza edilirse sünnetiyle birlikte kılınır.", "F8ShKnCNXfE", "Kaza namazı nasıl kılınır? (Fatih Kalender)"],
+      ["İtikâf", "Ramazanın son on gününde itikâf kifaye yoluyla müekked sünnettir. Adanan itikâf vaciptir ve oruçla yapılır.\nErkek, cemaatle namaz kılınan mescitte niyet ederek kalır; zorunlu ihtiyaç dışında çıkmaz.", "7mmXBo2YNig", "İtikâf: zamanı ve şartları"],
+      ["Yemin, adak ve kefaret", "Geleceğe dair yapılan yemin bozulursa kefaret gerekir: on fakiri doyurmak veya giydirmek (köle azadı da sayılır). Bunlara gücü yetmeyen üç gün peş peşe oruç tutar.\nŞartları oluşan adak yerine getirilir.", "3oqjR4IQz48", "Yemin ve kefaretler"],
+      ["Cuma kimlere farzdır?", "Akıllı, ergen, hür, sağlıklı, mukim ve mazereti olmayan Müslüman erkeklere farzdır.\nYolcu, hasta ve kadın kılarsa geçerlidir ve ayrıca öğle namazı kılmaz.", "bSdjEVGsW60", "Cuma namazı soruları (Hüseyin Kayapınar)"],
+      ["Umre: adım adım", "Sıra: mîkatta ihrama girip niyet ve telbiye, tavaf, tavaf namazı, Safâ–Merve arasında sa’y, tıraş veya saç kısaltma.\nİhram ve tavaf farz; sa’y ile tıraş vaciptir (Hanefî).", "RK29SvjrLjo", "Umre nasıl yapılır?"],
+      ["Hac: farzlar ve vacipler", "Farzları (Hanefî): ihram (şart), Arafat vakfesi ve ziyaret tavafı (rükün).\nBaşlıca vacipler: sa’y, Müzdelife vakfesi, şeytan taşlama, tıraş ve dışarıdan gelenler için veda tavafı.", "8DOvKDTbp64", "Hac nasıl yapılır? (Gaziantep Müftüsü)"],
+    ]),
+  },
 ];

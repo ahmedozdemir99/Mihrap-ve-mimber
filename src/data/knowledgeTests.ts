@@ -479,6 +479,18 @@ export const KNOWLEDGE_TESTS = [
     ["Bir mübarek gece programını yürütmeden önce en gerekli hazırlık hangisidir?", "Akışı, süreleri ve okuyacakları önceden netleştirmek", "Sırayı o anda cemaatten seçmek", "Her bölümü olabildiğince uzatmak", "Programı yalnız ses sistemine bırakmak", "Yazılı akış aksaklık ve uzamayı önler."],
     ["Başvuru şartı ve sınav konuları için esas alınacak kaynak hangisidir?", "Diyanet’in güncel resmî ilanı", "Eski bir forum yazısı", "Geçen yılın sosyal medya paylaşımı", "Bir tanıdığın hatırladıkları", "Şartlar yıldan yıla değişebilir."],
   ]),
+  test('39', 'Cemaatin sorduğu ilmihal soruları', prayer, [
+    ["Ebû Hanîfe mezhebine göre hangisi abdesti bozmaz?", "Yaradaki kanın akmadan yüzeyde kalması", "Ağız dolusu kusmak", "Yaslanarak uyumak", "Rükûlu secdeli namazda kahkaha atmak", "Kan çıktığı yerden akmadıkça abdest bozulmaz."],
+    ["Mukim biri öğlen abdestliyken mest giydi, abdesti ilk kez saat 16.00’da bozuldu. Mesh süresi ne zaman dolar?", "Ertesi gün 16.00’da", "Ertesi gün öğlen giydiği saatte", "Aynı gün gece yarısında", "Üç gün sonra 16.00’da", "Süre giymekten değil, sonraki ilk abdest bozulmasından başlar."],
+    ["Özür sahibinin aldığı abdest, başka bozucu bir hal yoksa Ebû Hanîfe ve İmam Muhammed’e göre ne zaman sona erer?", "Namaz vakti çıkınca", "Her namazdan hemen sonra", "Özür her tekrarladığında", "Yirmi dört saat dolunca", "Abdest vaktin çıkmasıyla bozulur."],
+    ["Güneş batarken hangi namaz kılınabilir?", "O günün ikindi namazının farzı", "Dünkü ikindinin kazası", "Akşamdan önce nafile", "Sabah namazının kazası", "Yalnız o günün ikindisi, geciktirmek mekruh olmakla birlikte kılınır."],
+    ["Yolculukta kazaya kalan öğle farzı memlekette nasıl kaza edilir?", "İki rekât olarak", "Dört rekât olarak", "Önce iki, sonra dört rekât", "Kaza edilmez", "Kaza, namazın kaçtığı hale göre yapılır."],
+    ["Ramazanın son on günündeki itikâfın hükmü nedir?", "Kifaye yoluyla müekked sünnet", "Her erkeğe farz-ı ayın", "Her erkeğe vacip", "Yalnız görevliye vacip", "Bir beldede bazılarının yapmasıyla diğerlerinden sorumluluk kalkar."],
+    ["Yemin kefaretinde doyurma ve giydirmeye gücü yetmeyen Hanefîye göre ne yapar?", "Üç gün peş peşe oruç tutar", "İki ay peş peşe oruç tutar", "On gün aralıklı oruç tutar", "Yalnız istiğfar eder", "Yemin kefaretinde oruç üç gündür."],
+    ["Cuma namazına gelip kılan bir yolcu için doğru hüküm hangisidir?", "Cuması geçerlidir, ayrıca öğle kılmaz", "Nafile sayılır, öğleyi de kılar", "Geçerli olmaz", "Yalnız hutbeyi dinlemişse öğle kılar", "Farz olmayan kişi kılarsa öğle yerine geçer."],
+    ["Hanefî mezhebine göre umrede sa’yin hükmü nedir?", "Vacip", "Rükün olan farz", "Müstehap", "Farz-ı kifaye", "Umrede sa’y vaciptir."],
+    ["Aşağıdakilerden hangisi Hanefîye göre haccın rükünlerindendir?", "Arafat vakfesi", "Müzdelife vakfesi", "Şeytan taşlama", "Veda tavafı", "Rükünler Arafat vakfesi ve ziyaret tavafıdır."],
+  ]),
 ];
 
 export const MODULE_TESTS: Record<string, string[]> = {
@@ -487,5 +499,5 @@ export const MODULE_TESTS: Record<string, string[]> = {
   'temizlik-namaz': ['15', '3', '1'], hitabet: ['19'], 'asir-tilavet': ['21'], 'sure-talimi': ['6', '7'], merasim: ['22'],
   'ramazan-mali': ['16', '8', '9'], 'akaid-siyer': ['23'], ogreticilik: ['24', '5'],
   'kuran-arapcasi': ['25', '26', '27', '28', '29'], osmanlica: ['30', '31', '32', '33', '34'],
-  'vakit-gorevi': ['36'], 'bayram-ozel': ['37'], 'cami-gorevlisi': ['38'],
+  'vakit-gorevi': ['36'], 'bayram-ozel': ['37'], 'cami-gorevlisi': ['38'], 'ilmihal-sorular': ['39'],
 };
