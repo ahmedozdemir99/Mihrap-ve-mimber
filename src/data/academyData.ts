@@ -984,6 +984,9 @@ const REPLACEMENTS: Record<string, [string, string][]> = {
   'm8-c4': [['m0v9_KX-nDo', 'Telkin nasıl yapılır']],
   'm8-c5': [['nIK0oInLD7E', 'Taziye âdâbı (Prof. Dr. Mustafa Karataş)']],
   'm15-c3': [['qKHgDJ75c9M', 'Kurban: hükmü ve şartları (sesli ilmihal)']],
+  'm2-c3': [['1WebY1EH4FU', 'Kocatepe Camii’nde cuma namazı kaydı']],
+  'm2-c5': [['1FoC67tQmBM', 'İmamlar namazı nasıl kıldırmalı (Metin Balkanlıoğlu, kısa video)']],
+  'm3-c6': [['8Qysm-nm4Nw', 'Ramazanda vitir neden imamla kılınır']],
 };
 const WRITING: Record<string, string[]> = {
   'm17-c1': ['ا ب ت','ج ح خ','س ش','ص ض','ع غ','ف ق ك','ل م ن','ه و ي'],
