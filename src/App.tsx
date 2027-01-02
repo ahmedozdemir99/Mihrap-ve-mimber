@@ -372,16 +372,6 @@ export default function App() {
     recordTodayActivity('steps', nextVal ? 1 : -1);
   };
 
-  const resetPracticeSteps = (cardId: string, count: number) => {
-    setPracticeChecks((prev) => {
-      const next = { ...prev };
-      for (let i = 0; i < count; i++) {
-        delete next[`${cardId}:${i}`];
-      }
-      return next;
-    });
-  };
-
   const handleQuizAnswer = (isCorrect: boolean) => {
     if (isCorrect) {
       recordTodayActivity('quizCorrect', 1);
@@ -832,13 +822,12 @@ export default function App() {
             activeCardIndex={activeCardIdx}
             mobileView={mobileLessonView}
             initialTab={lessonReturnTab}
-            onOpenRehearsal={(tab) => {
-              setLessonReturnTab(tab);
-              setRehearsalType(tab === 'prova' && activeModuleIdx === 1 ? 'Hutbe' : 'Kıraat');
+            onOpenRehearsal={() => {
+              setLessonReturnTab('arapca');
+              setRehearsalType(activeModuleIdx === 1 ? 'Hutbe' : 'Kıraat');
               navigateTo('rehearsal');
             }}
             completed={completed}
-            practiceChecks={practiceChecks}
             lessonNotes={lessonNotes}
             onSelectCard={(idx) => {
               setActiveCardIdx(idx);
@@ -847,8 +836,6 @@ export default function App() {
             onBackToModules={() => navigateTo('home')}
             onBackToList={() => setMobileLessonView('list')}
             onToggleComplete={toggleLessonComplete}
-            onTogglePracticeStep={togglePracticeStep}
-            onResetPracticeSteps={resetPracticeSteps}
             onUpdateNote={handleUpdateNote}
             onJumpToModule={(mIdx, cIdx) => openModule(mIdx, cIdx ?? 0)}
             onOpenTest={(id) => { setQuizTest(id); navigateTo('quiz'); }}

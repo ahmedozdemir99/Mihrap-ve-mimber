@@ -159,6 +159,8 @@ export function evaluateBadges(ctx: BadgeEvaluationContext): EvaluatedBadge[] {
       current: ramazanDone,
       target: ramazanTarget,
     },
+    // Uygulama sekmesi kalktı; rozet yalnız önceden kazanana görünür.
+    ...(totalPracticeChecked >= 15 ? [
     {
       id: 'uygulama-disiplini',
       title: 'Uygulama Disiplini',
@@ -170,6 +172,7 @@ export function evaluateBadges(ctx: BadgeEvaluationContext): EvaluatedBadge[] {
       current: Math.min(15, totalPracticeChecked),
       target: 15,
     },
+    ] as const : []),
     {
       id: 'bilgi-testi-ustunu',
       title: 'Fıkıh Bilgi Başarısı',

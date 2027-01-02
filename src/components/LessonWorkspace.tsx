@@ -5,23 +5,18 @@ import {
   BookOpen,
   Check,
   ChevronRight,
-  Copy,
   ExternalLink,
-  Eye,
-  EyeOff,
-  Mic,
   NotebookPen,
-  RotateCcw,
   Trash2,
 } from 'lucide-react';
 import type { LessonCard, MediaItem, ModuleData } from '../types/academy';
 import { AudioPlayerBox } from './AudioPlayerBox';
 import { VoiceRecorderPractice } from './VoiceRecorderPractice';
-import { RehearsalTracker } from './RehearsalTracker';
 import { RikaPad } from './RikaPad';
 import { KNOWLEDGE_TESTS, MODULE_TESTS } from '../data/knowledgeTests';
 
-type StudyTab = 'anlatim' | 'arapca' | 'prova' | 'medya';
+type StudyTab = 'anlatim' | 'arapca' | 'prova';
+type LessonTab = 'ders' | 'dinle' | 'yaz' | 'sinav';
 type ArabicSize = 'sm' | 'md' | 'lg';
 
 interface LessonWorkspaceProps {
@@ -29,19 +24,16 @@ interface LessonWorkspaceProps {
   activeCardIndex: number;
   mobileView: 'list' | 'card';
   initialTab: StudyTab;
-  onOpenRehearsal: (tab: 'arapca' | 'prova') => void;
+  onOpenRehearsal: () => void;
   completed: Record<string, boolean>;
-  practiceChecks: Record<string, boolean>;
   lessonNotes: Record<string, string>;
   onSelectCard: (index: number) => void;
   onBackToModules: () => void;
   onBackToList: () => void;
   onToggleComplete: (moduleIdx: number, cardIdx: number) => void;
-  onTogglePracticeStep: (cardId: string, stepIndex: number) => void;
-  onResetPracticeSteps: (cardId: string, stepCount: number) => void;
   onUpdateNote: (cardId: string, text: string) => void;
-  onJumpToModule: (moduleIdx: number, cardIdx?: number) => void;
   onOpenTest: (testId: string) => void;
+  onJumpToModule: (moduleIdx: number, cardIdx?: number) => void;
 }
 
 const ARABIC_SIZE_CLASS: Record<ArabicSize, string> = {
@@ -49,6 +41,8 @@ const ARABIC_SIZE_CLASS: Record<ArabicSize, string> = {
   md: 'text-3xl sm:text-4xl leading-[2.2]',
   lg: 'text-4xl sm:text-[44px] leading-[2.25]',
 };
+
+const TOOL_BUTTON = 'min-h-11 rounded-lg border border-[#D4CBB4] bg-white px-2 text-xs font-semibold text-[#4E473E]';
 
 function LessonRecording({ track }: { track: MediaItem }) {
   if (!track.video) {
@@ -62,10 +56,6 @@ function LessonRecording({ track }: { track: MediaItem }) {
         <iframe src={track.url} title={track.name} loading="lazy" allowFullScreen
           allow="fullscreen; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin"
           className="mt-2 aspect-video w-full rounded-lg bg-black" />
-        <a href={track.fallback} target="_blank" rel="noopener noreferrer"
-          className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#7A1830] underline">
-          YouTube’da aç <ExternalLink className="size-3" aria-hidden="true" />
-        </a>
       </figure>
     );
   }
@@ -90,19 +80,16 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
   initialTab,
   onOpenRehearsal,
   completed,
-  practiceChecks,
   lessonNotes,
   onSelectCard,
   onBackToModules,
   onBackToList,
   onToggleComplete,
-  onTogglePracticeStep,
-  onResetPracticeSteps,
   onUpdateNote,
-  onJumpToModule,
   onOpenTest,
+  onJumpToModule,
 }) => {
-  const [tab, setTab] = useState<StudyTab>(initialTab);
+  const [tab, setTab] = useState<LessonTab>(initialTab === 'anlatim' ? 'ders' : 'dinle');
   const [arabicSize, setArabicSize] = useState<ArabicSize>('md');
   const [hideTranslit, setHideTranslit] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -113,33 +100,26 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
   useEffect(() => { setLessonPage(Math.floor(activeCardIndex / lessonsPerPage)); }, [moduleData.id, activeCardIndex]);
 
   const card: LessonCard = moduleData.cards[activeCardIndex] || moduleData.cards[0];
-  const uniqueByUrl = (items: NonNullable<LessonCard['media']>) => [...new Map(items.map((item) => [item.url, item])).values()];
-  const videoMedia = uniqueByUrl((card.media || []).filter((m) => !m.link && m.video && /^https:\/\//i.test(m.url)));
-  const audioMedia = uniqueByUrl((card.media || []).filter((m) => !m.link && !m.video && /^https:\/\//i.test(m.url)));
-  const linkMedia = uniqueByUrl((card.media || []).filter((m) => m.link && /^https:\/\//i.test(m.url)));
-  const hasMedia = audioMedia.length > 0 || linkMedia.length > 0;
-  const effectiveTab: StudyTab = tab === 'medya' && !hasMedia ? 'anlatim' : tab;
-
   const isDone = (cIdx: number) => Boolean(completed[`${moduleData.index}:${cIdx}`]);
   const completedCount = moduleData.cards.filter((_, i) => isDone(i)).length;
   const modulePercent = Math.round((completedCount / moduleData.cards.length) * 100);
 
-  const practiceSteps = useMemo(() => {
-    const lines = (card.body || moduleData.intro)
-      .split(/\n/)
-      .map((l) => l.trim())
-      .filter(Boolean);
-    if (lines.length >= 2) return lines;
-    return [
-      card.body || moduleData.intro,
-      'Metni sesli ve acele etmeden tekrar et.',
-      'Uygulama sırasını kendi cümlelerinle özetle.',
-    ];
-  }, [card.body, moduleData.intro]);
+  const media = (card.media || []).filter((m) => /^https:\/\//i.test(m.url));
+  const videos = media.filter((m) => m.video && !m.link);
+  const sounds = media.filter((m) => !m.video && !m.link);
+  const links = media.filter((m) => m.link);
+  const tests = MODULE_TESTS[moduleData.id] ?? [];
+  // Diyanet'in hutbe okuması tek derste durur; diğer hutbe derslerinden oraya gidilir.
+  const hutbeSource = moduleData.id === 'cuma-hutbe' && card.ar && videos.length === 0
+    ? (card.t.startsWith('Bayram') ? 16 : 2) : null;
 
-  const checkedStepCount = practiceSteps.filter((_, i) =>
-    Boolean(practiceChecks[`${card.id}:${i}`])
-  ).length;
+  const tabs: { id: LessonTab; label: string }[] = [
+    { id: 'ders', label: videos.length ? 'Video' : 'Ders' },
+    ...(card.ar || sounds.length || links.length ? [{ id: 'dinle' as const, label: 'Dinle' }] : []),
+    ...(card.writing ? [{ id: 'yaz' as const, label: 'Yaz' }] : []),
+    ...(tests.length ? [{ id: 'sinav' as const, label: 'Sınav' }] : []),
+  ];
+  const effectiveTab: LessonTab = tabs.some((t) => t.id === tab) ? tab : 'ders';
 
   const handleCopyArabic = async () => {
     if (!card.ar) return;
@@ -177,74 +157,12 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
         </div>
       </div>
 
-      {/* Module Banner + Flow Timeline */}
-      <section className="rounded-2xl border border-[#E5DEC9] bg-white p-5 sm:p-6">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div className="max-w-2xl">
-            <div className="text-xs font-medium text-[#7A1830]">
-              Modül {moduleData.index + 1}
-            </div>
-            <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-[#1F1C18] tracking-tight">
-              {moduleData.title}
-            </h2>
-            <p className="mt-1.5 text-sm text-[#575047] leading-relaxed">
-              {moduleData.intro}
-            </p>
-          </div>
-          <div className="w-full md:w-56 shrink-0">
-            <div className="flex items-center justify-between text-xs text-[#645C52] mb-1.5">
-              <span>Modül ilerlemesi</span>
-              <span className="font-mono-num font-semibold text-[#064E3B]">%{modulePercent}</span>
-            </div>
-            <div className="h-2 rounded-full bg-[#EFE9DA] overflow-hidden">
-              <div
-                className="h-full bg-[#064E3B] transition-all duration-300"
-                style={{ width: `${modulePercent}%` }}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Workflow sequence */}
-        <div className="mt-5 pt-4 border-t border-[#EFE9DA]">
-          <div className="text-xs font-semibold text-[#645C52] mb-2.5">
-            İbadet ve görev akışı
-          </div>
-          <ol className="flex flex-nowrap items-center gap-x-1.5 overflow-x-auto pb-1 text-xs">
-            {moduleData.flow.map((step, idx) => (
-              <li key={step} className="inline-flex items-center gap-1.5">
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5DEC9] bg-[#FAF7F0] px-2.5 py-1 text-[#1F1C18] font-medium">
-                  <span className="font-mono-num text-[#7A1830] font-semibold">
-                    {idx + 1}.
-                  </span>
-                  {step}
-                </span>
-                {idx < moduleData.flow.length - 1 && (
-                  <ChevronRight className="w-3.5 h-3.5 text-[#A59A88]" aria-hidden="true" />
-                )}
-              </li>
-            ))}
-          </ol>
+      <section className={`rounded-2xl border border-[#E5DEC9] bg-white p-4 ${mobileView === 'card' ? 'hidden lg:block' : ''}`}>
+        <h2 className="text-xl sm:text-2xl font-bold text-[#1F1C18]">{moduleData.title}</h2>
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#EFE9DA]">
+          <div className="h-full bg-[#064E3B] transition-all duration-300" style={{ width: `${modulePercent}%` }} />
         </div>
       </section>
-
-      {MODULE_TESTS[moduleData.id] && (
-        <section className="rounded-2xl border border-[#E5DEC9] bg-[#FBF6EA] p-4" aria-label="Bölüm sınavları">
-          <div className="text-sm font-bold text-[#1F1C18]">Bu bölümün sınavları</div>
-          <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2.5 items-stretch">
-            {MODULE_TESTS[moduleData.id].map((id) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => onOpenTest(id)}
-                className="flex min-h-[3.75rem] w-full items-center justify-center rounded-xl bg-[#064E3B] px-3 py-3 text-center text-xs font-semibold leading-snug text-white transition-colors hover:bg-[#086149] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1830]"
-              >
-                <span className="line-clamp-2">{KNOWLEDGE_TESTS.find((item) => item.id === id)?.title}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
 
       {/* Main 2-Column Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -268,7 +186,7 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
                   type="button"
                   onClick={() => {
                     onSelectCard(idx);
-                    setTab('anlatim');
+                    setTab('ders');
                   }}
                   className={`w-full text-left rounded-xl border p-3.5 flex items-center gap-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064E3B] ${
                     selected
@@ -328,36 +246,13 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
           aria-label="Aktif ders içeriği"
         >
           {/* Tabs */}
-          <div
-            className="grid grid-cols-3 sm:grid-cols-4 gap-1 w-full rounded-xl border border-[#E5DEC9] bg-[#F3EDE0] p-1"
-            role="tablist"
-          >
-            {(
-              [
-                { id: 'anlatim', label: 'Video ders' },
-                ...(card.ar ? [{ id: 'arapca', label: 'Arapça & Okunuş' }] : []),
-                { id: 'prova', label: `Uygulama ${checkedStepCount}/${practiceSteps.length}` },
-                ...(hasMedia ? [{ id: 'medya', label: 'Ses / Kaynak' }] : []),
-              ] as { id: StudyTab; label: string }[]
-            ).map((t) => {
-              const active = effectiveTab === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setTab(t.id)}
-                  className={`min-h-11 w-full px-2 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#064E3B] ${
-                    active
-                      ? 'bg-white text-[#1F1C18] shadow-xs'
-                      : 'text-[#575047] hover:text-[#1F1C18]'
-                  }`}
-                >
-                  {t.label}
-                </button>
-              );
-            })}
+          <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl border border-[#E5DEC9] bg-[#F3EDE0] p-1" role="tablist">
+            {tabs.map((t) => (
+              <button key={t.id} type="button" role="tab" aria-selected={effectiveTab === t.id} onClick={() => setTab(t.id)}
+                className="min-h-11 rounded-lg px-2 text-sm font-semibold text-[#575047] aria-selected:bg-[#064E3B] aria-selected:text-white">
+                {t.label}
+              </button>
+            ))}
           </div>
 
           {/* Lesson Card */}
@@ -379,7 +274,7 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
               <button
                 type="button"
                 onClick={() => onToggleComplete(moduleData.index, activeCardIndex)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064E3B] ${
+                className={`inline-flex min-h-11 w-full sm:w-auto justify-center items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064E3B] ${
                   isDone(activeCardIndex)
                     ? 'bg-[#064E3B] text-white hover:bg-[#053D2E]'
                     : 'border border-[#D4CBB4] bg-white text-[#1F1C18] hover:border-[#064E3B]'
@@ -390,306 +285,93 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
               </button>
             </header>
 
-            <div className="p-5 sm:p-6 space-y-5">
-              {/* TAB 1: ANLATIM */}
-              {effectiveTab === 'anlatim' && (
-                <div className="space-y-5">
-                  {videoMedia.length > 0 ? (
-                    <div className="space-y-3">
-                      <div className="text-xs font-semibold text-[#064E3B]">Bu derse ait video ({videoMedia.length})</div>
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        {videoMedia.map((track) => <LessonRecording key={track.url} track={track} />)}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="rounded-xl border border-[#E5DEC9] bg-[#FAF7F0] p-4 text-sm leading-relaxed text-[#575047]">
-                      Bu ders için doğrulanmış, doğrudan ilişkili bir video henüz eklenmedi. Alakasız video gösterilmez; aşağıdaki ders notu ve uygulama adımlarıyla devam edebilirsiniz.
-                    </div>
-                  )}
-
-                  {card.writing && <RikaPad key={card.id} samples={card.writing} />}
-
-                  <details className="rounded-xl border border-[#E5DEC9] bg-white p-3">
-                    <summary className="cursor-pointer text-sm font-semibold text-[#064E3B]">Kısa ders notu</summary>
-                    <div className="mt-2 text-[15px] leading-relaxed text-[#2D2924] whitespace-pre-line max-w-[70ch]">{card.body}</div>
-                  </details>
-
-                  {card.ar && (
-                    <div className="rounded-xl border border-[#E5DEC9] bg-[#FAF7F0] p-4 sm:p-5 space-y-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5DEC9]">
-                        <span className="text-xs font-semibold text-[#645C52]">
-                          Arapça metin ve okunuş
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setHideTranslit((v) => !v)}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4CBB4] bg-white px-2.5 py-1 text-xs font-medium text-[#4E473E] hover:text-[#1F1C18] whitespace-nowrap shrink-0"
-                          >
-                            {hideTranslit ? (
-                              <>
-                                <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-                                Okunuşu göster
-                              </>
-                            ) : (
-                              <>
-                                <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
-                                Okunuşu gizle
-                              </>
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={handleCopyArabic}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4CBB4] bg-white px-2.5 py-1 text-xs font-medium text-[#4E473E] hover:text-[#1F1C18] whitespace-nowrap shrink-0"
-                          >
-                            <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                            {copiedId === card.id ? 'Kopyalandı' : 'Kopyala'}
-                          </button>
-                        </div>
-                      </div>
-
-                      <div
-                        dir="rtl"
-                        lang="ar"
-                        className={`font-arabic text-center text-[#1B2420] whitespace-pre-line py-2 ${ARABIC_SIZE_CLASS[arabicSize]}`}
-                      >
-                        {card.ar}
-                      </div>
-
-                      {card.tr && !hideTranslit && (
-                        <div className="rounded-lg border border-[#CFE0D8] bg-[#EEF6F2] px-4 py-3 text-sm font-medium text-[#064E3B] whitespace-pre-line leading-relaxed">
-                          {card.tr}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {card.tip && (
-                    <div className="rounded-xl border border-[#E5DEC9] bg-[#FBF6EA] p-4 text-sm text-[#4A3E2A] leading-relaxed">
-                      <span className="font-semibold text-[#7A1830]">Fıkhî / Uygulama Notu: </span>
-                      {card.tip}
-                    </div>
-                  )}
-
-                  {card.url && (
-                    <div className="pt-2 border-t border-[#EFE9DA] flex items-center justify-between gap-3 flex-wrap">
-                      <span className="text-xs text-[#645C52]">
-                        Bu dersin dayandığı doğrulanmış kaynak:
-                      </span>
-                      <a
-                        href={card.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7A1830] hover:underline underline-offset-4"
-                      >
-                        <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-                        Resmî Kaynağı İncele
-                        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                      </a>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* TAB 2: ARAPÇA & OKUNUŞ */}
-              {effectiveTab === 'arapca' && (
-                <div className="space-y-4">
-                  {card.ar ? (
-                    <>
-                      <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div className="inline-flex items-center gap-1 rounded-lg border border-[#E5DEC9] bg-[#FAF7F0] p-1">
-                          {(
-                            [
-                              { id: 'sm', label: 'Normal' },
-                              { id: 'md', label: 'Büyük' },
-                              { id: 'lg', label: 'Çok Büyük' },
-                            ] as { id: ArabicSize; label: string }[]
-                          ).map((sz) => (
-                            <button
-                              key={sz.id}
-                              type="button"
-                              onClick={() => setArabicSize(sz.id)}
-                              className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                                arabicSize === sz.id
-                                  ? 'bg-white text-[#1F1C18] shadow-xs'
-                                  : 'text-[#645C52] hover:text-[#1F1C18]'
-                              }`}
-                            >
-                              {sz.label}
-                            </button>
-                          ))}
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setHideTranslit((v) => !v)}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4CBB4] bg-white px-3 py-1.5 text-xs font-semibold text-[#4E473E] hover:text-[#1F1C18] whitespace-nowrap shrink-0"
-                          >
-                            {hideTranslit ? (
-                              <>
-                                <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-                                Okunuşu göster
-                              </>
-                            ) : (
-                              <>
-                                <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
-                                Ezber modu (gizle)
-                              </>
-                            )}
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={handleCopyArabic}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4CBB4] bg-white px-3 py-1.5 text-xs font-semibold text-[#4E473E] hover:text-[#1F1C18] whitespace-nowrap shrink-0"
-                          >
-                            <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                            {copiedId === card.id ? 'Kopyalandı' : 'Kopyala'}
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="rounded-xl border border-[#E5DEC9] bg-[#FAF7F0] p-5 sm:p-6">
-                        <div
-                          dir="rtl"
-                          lang="ar"
-                          className={`font-arabic text-center text-[#1B2420] whitespace-pre-line ${ARABIC_SIZE_CLASS[arabicSize]}`}
-                        >
-                          {card.ar}
-                        </div>
-                      </div>
-
-                      {card.tr && !hideTranslit && (
-                        <div className="rounded-xl border border-[#CFE0D8] bg-[#EEF6F2] p-4 text-sm sm:text-[15px] font-medium text-[#064E3B] whitespace-pre-line leading-relaxed">
-                          {card.tr}
-                        </div>
-                      )}
-
-                      <p className="text-xs text-[#645C52] leading-relaxed">
-                        Türkçe harfler Arapça mahreçlerin tam karşılığını vermez; doğru telaffuz ve tecvid için harekeli Arapça metni ehil bir hocaya dinleterek çalışın.
-                      </p>
-
-                      <VoiceRecorderPractice key={card.id} onOpenRehearsal={() => onOpenRehearsal('arapca')} />
-                    </>
-                  ) : (
-                    <div className="rounded-xl border border-[#E5DEC9] bg-[#FAF7F0] p-5 space-y-3">
-                      <p className="text-sm text-[#4E473E] leading-relaxed">
-                        Bu dersin kendine özgü Arapça metni bulunmuyor. Ezan, kamet ve sabah ezanı eklemelerinin tam harekeli metinleri için 6. modüle geçebilirsiniz.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => onJumpToModule(5, 1)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#064E3B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#053D2E] transition-colors whitespace-nowrap shrink-0"
-                      >
-                        Ezan ve Kamet Metinlerine Git
-                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* TAB 3: UYGULAMA / PROVA */}
-              {effectiveTab === 'prova' && (
-                <div className="space-y-4">
-                  <button
-                    type="button"
-                    onClick={() => onOpenRehearsal('prova')}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#D4CBB4] bg-[#FAF7F0] px-3.5 py-2 text-sm font-semibold text-[#064E3B] hover:bg-[#EFE9DA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#064E3B]"
-                  >
-                    <Mic className="h-4 w-4" aria-hidden="true" />
-                    Prova Masası
-                  </button>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs text-[#645C52]">
-                      Her adımı çalıştıktan sonra işaretleyin. İlerleme cihazınızda otomatik saklanır.
-                    </p>
-                    {checkedStepCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => onResetPracticeSteps(card.id, practiceSteps.length)}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#7A1830] hover:underline whitespace-nowrap shrink-0"
-                      >
-                        <RotateCcw className="w-3 h-3" aria-hidden="true" />
-                        İşaretleri temizle
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="space-y-2">
-                    {practiceSteps.map((stepText, idx) => {
-                      const checked = Boolean(practiceChecks[`${card.id}:${idx}`]);
-                      return (
-                        <label
-                          key={`${card.id}-step-${idx}`}
-                          className={`flex items-start gap-3 rounded-xl border p-3.5 cursor-pointer transition-colors ${
-                            checked
-                              ? 'border-[#B8D4C9] bg-[#EEF7F3]'
-                              : 'border-[#E5DEC9] bg-white hover:bg-[#FAF7F0]'
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() => onTogglePracticeStep(card.id, idx)}
-                            className="mt-0.5 w-4 h-4 accent-[#064E3B] rounded shrink-0"
-                          />
-                          <span
-                            className={`text-sm leading-relaxed ${
-                              checked ? 'text-[#064E3B] font-medium' : 'text-[#2D2924]'
-                            }`}
-                          >
-                            {stepText}
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-
-                  <div className="flex items-center justify-between rounded-xl border border-[#E5DEC9] bg-[#FAF7F0] px-4 py-2.5 text-xs">
-                    <span className="text-[#645C52]">Prova tamamlama durumu</span>
-                    <strong className="font-mono-num text-[#064E3B]">
-                      {checkedStepCount} / {practiceSteps.length} adım
-                    </strong>
-                  </div>
-
-                  {/* Interactive Rehearsal Simulators */}
-                  {moduleData.index === 3 && <RehearsalTracker mode="teravih" />}
-                  {moduleData.index === 0 && <RehearsalTracker mode="tesbihat" />}
-                  {moduleData.index === 5 && <VoiceRecorderPractice key={card.id} />}
-                </div>
-              )}
-
-              {/* TAB 4: VIDEO / SES */}
-              {effectiveTab === 'medya' && (
-                <div className="space-y-4">
-                  <p className="text-xs text-[#645C52] leading-relaxed">
-                    Bu bölüm yalnızca ses kayıtlarını ve yazılı kaynak bağlantılarını içerir. Video dersler ayrı sekmededir.
-                  </p>
-
-                  {audioMedia.map((track) => (
+            <div className="p-4 sm:p-6 space-y-4">
+              {effectiveTab === 'ders' && (
+                <>
+                  {videos.map((track) => (
                     <LessonRecording key={track.url} track={track} />
                   ))}
+                  <details key={card.id} open={videos.length === 0} className="rounded-xl border border-[#E5DEC9] bg-white p-3">
+                    <summary className="cursor-pointer text-sm font-semibold text-[#064E3B]">Ders notu</summary>
+                    <div className="mt-2 max-w-[70ch] whitespace-pre-line text-[15px] leading-relaxed text-[#2D2924]">{card.body}</div>
+                    {card.tip && (
+                      <p className="mt-3 rounded-lg bg-[#FBF6EA] p-3 text-sm leading-relaxed text-[#4A3E2A]">{card.tip}</p>
+                    )}
+                    {card.url && (
+                      <a href={card.url} target="_blank" rel="noopener noreferrer"
+                        className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#7A1830] underline">
+                        <BookOpen className="h-3.5 w-3.5" aria-hidden="true" /> Kaynak
+                      </a>
+                    )}
+                  </details>
+                </>
+              )}
 
-                  {linkMedia.map((track) => (
-                    <a
-                      key={track.url}
-                      href={track.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-between rounded-xl border border-[#E5DEC9] bg-white p-4 text-sm font-semibold text-[#7A1830] hover:border-[#7A1830] transition-colors"
-                    >
+              {effectiveTab === 'dinle' && (
+                <div className="space-y-4">
+                  {sounds.map((track) => (
+                    <LessonRecording key={track.url} track={track} />
+                  ))}
+                  {hutbeSource !== null && (
+                    <button type="button" onClick={() => onJumpToModule(moduleData.index, hutbeSource)}
+                      className="min-h-11 w-full rounded-lg bg-[#064E3B] px-4 text-sm font-semibold text-white">
+                      Diyanet’in sesli okumasını aç
+                    </button>
+                  )}
+                  {card.ar && (
+                    <>
+                      <div dir="rtl" lang="ar"
+                        className={`whitespace-pre-line rounded-xl border border-[#E5DEC9] bg-[#FAF7F0] p-4 text-center font-arabic text-[#1B2420] ${ARABIC_SIZE_CLASS[arabicSize]}`}>
+                        {card.ar}
+                      </div>
+                      {card.tr && !hideTranslit && (
+                        <div className="whitespace-pre-line rounded-xl border border-[#CFE0D8] bg-[#EEF6F2] p-4 text-sm font-medium leading-relaxed text-[#064E3B]">
+                          {card.tr}
+                        </div>
+                      )}
+                      <div className="grid grid-cols-3 gap-2">
+                        <button type="button" onClick={() => setArabicSize((v) => (v === 'sm' ? 'md' : v === 'md' ? 'lg' : 'sm'))}
+                          className={TOOL_BUTTON}>Yazı boyutu</button>
+                        <button type="button" onClick={() => setHideTranslit((v) => !v)} className={TOOL_BUTTON}>
+                          {hideTranslit ? 'Okunuşu göster' : 'Okunuşu gizle'}
+                        </button>
+                        <button type="button" onClick={handleCopyArabic} className={TOOL_BUTTON}>
+                          {copiedId === card.id ? 'Kopyalandı' : 'Kopyala'}
+                        </button>
+                      </div>
+                      <VoiceRecorderPractice key={card.id} onOpenRehearsal={onOpenRehearsal} />
+                    </>
+                  )}
+                  {links.map((track) => (
+                    <a key={track.url} href={track.url} target="_blank" rel="noopener noreferrer"
+                      className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-[#E5DEC9] bg-white p-3 text-sm font-semibold text-[#7A1830]">
                       <span>{track.name}</span>
-                      <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
                     </a>
                   ))}
                 </div>
               )}
+
+              {effectiveTab === 'yaz' && card.writing && (
+                <RikaPad key={card.id} samples={card.writing} arabic={moduleData.id !== 'osmanlica'} />
+              )}
+
+              {effectiveTab === 'sinav' && (
+                <div className="grid gap-2">
+                  {tests.map((id) => (
+                    <button key={id} type="button" onClick={() => onOpenTest(id)}
+                      className="flex min-h-12 w-full items-center justify-between gap-3 rounded-lg bg-[#064E3B] px-4 py-2 text-left text-sm font-semibold text-white">
+                      {KNOWLEDGE_TESTS.find((item) => item.id === id)?.title}
+                      <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {/* Personal Lesson Notes */}
-              <div className="pt-4 border-t border-[#EFE9DA] space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+              <details key={`note-box-${card.id}`} className="rounded-xl border border-[#E5DEC9] bg-white p-3">
+                <summary className="cursor-pointer text-sm font-semibold text-[#064E3B]">Notum</summary>
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                   <label
                     htmlFor={`note-${card.id}`}
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1F1C18]"
@@ -723,19 +405,19 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
                   placeholder="Bu ders için makam, durak, mahreç veya cami uygulamasına dair kendi notlarınızı buraya yazabilirsiniz..."
                   className="w-full rounded-xl border border-[#D4CBB4] bg-[#FAF7F0] px-3.5 py-2.5 text-sm text-[#1F1C18] placeholder:text-[#8A7F6E] focus:bg-white focus:outline-none focus:border-[#064E3B] resize-y"
                 />
-              </div>
+              </details>
             </div>
 
             {/* Card Footer Navigation */}
-            <footer className="border-t border-[#EFE9DA] bg-[#FAF7F0] px-5 py-3.5 flex items-center justify-between gap-3">
+            <footer className="border-t border-[#EFE9DA] bg-[#FAF7F0] px-4 py-3 grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2">
               <button
                 type="button"
                 disabled={activeCardIndex === 0}
                 onClick={() => {
                   onSelectCard(activeCardIndex - 1);
-                  setTab('anlatim');
+                  setTab('ders');
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4CBB4] bg-white px-3.5 py-2 text-xs font-semibold text-[#1F1C18] hover:bg-[#F3EDE0] disabled:opacity-40 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex min-h-11 justify-center items-center gap-1.5 rounded-lg border border-[#D4CBB4] bg-white px-3.5 py-2 text-xs font-semibold text-[#1F1C18] hover:bg-[#F3EDE0] disabled:opacity-40 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0"
               >
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 Önceki
@@ -749,7 +431,7 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
                     tabIndex={-1}
                     onClick={() => {
                       onSelectCard(idx);
-                      setTab('anlatim');
+                      setTab('ders');
                     }}
                     className={`h-2 rounded-full transition-all ${
                       idx === activeCardIndex
@@ -768,9 +450,9 @@ export const LessonWorkspace: React.FC<LessonWorkspaceProps> = ({
                 disabled={activeCardIndex === moduleData.cards.length - 1}
                 onClick={() => {
                   onSelectCard(activeCardIndex + 1);
-                  setTab('anlatim');
+                  setTab('ders');
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#064E3B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#053D2E] disabled:opacity-40 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex min-h-11 justify-center items-center gap-1.5 rounded-lg bg-[#064E3B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#053D2E] disabled:opacity-40 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0"
               >
                 Sonraki
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

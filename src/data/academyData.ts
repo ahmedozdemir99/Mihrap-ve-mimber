@@ -842,3 +842,139 @@ for (const m of MODULES) for (const c of m.cards) {
     return true;
   });
 }
+
+// Aynı konuyu tekrar anlatan videolar ayıklanır: listedeki derste yalnız yazılı kayıtlar kalır.
+const KEPT_VIDEOS: Record<string, string> = {
+  'm0-c6': 'HqESOlYjjg0',
+  'm0-c7': '',
+  'm0-c4': '',
+  'm1-c0': '',
+  'm1-c1': '',
+  'm1-c2': 'Cuma',
+  'm1-c16': 'Bayram',
+  'm1-c3': '',
+  'm1-c4': '',
+  'm1-c5': '',
+  'm1-c6': '',
+  'm1-c7': '',
+  'm1-c8': '',
+  'm1-c9': '',
+  'm1-c10': '',
+  'm1-c12': '',
+  'm1-c13': '',
+  'm1-c14': '',
+  'm1-c15': '',
+  'm1-c17': '',
+  'm2-c0': '',
+  'm2-c1': '',
+  'm3-c1': '',
+  'm3-c5': '',
+  'm4-c5': '',
+  'm5-c4': '',
+  'm6-c0': 'XlyWvXMMtok',
+  'm6-c1': 'E81j-XgqG4M',
+  'm6-c2': 'xPiqadl1T5s',
+  'm6-c3': 'ul24DiknvtU',
+  'm6-c4': 'PkMsZy08Ym0',
+  'm6-c5': 'I2mqXkKpS0U',
+  'm6-c6': 'nEi-BIp1hDM',
+  'm6-c7': 'kYe6CsObEtk',
+  'm6-c8': 'JuW_qIX1qF8 CMlcAdStBvg',
+  'm6-c9': '_Rlz4uzSmn4',
+  'm6-c10': '8y0wSncUipQ yFcDhs2Y9RY fgSmi9GywlY',
+  'm6-c12': '2BcNFn64Txo',
+  'm6-c13': 'MKlwWcB6zAU',
+  'm6-c15': 'u5yDFVL8ePU Cck88KKcnH0 7zZEItAAurs',
+  'm6-c16': 'y8ejST7kspg',
+  'm8-c2': '',
+  'm8-c3': '6oyv-ffl-r0 EdWB1VbhtNI',
+  'm9-c0': '1dycionwruk',
+  'm9-c1': 'ZLYWGfDpCLs',
+  'm9-c2': 'wl-Y8FzZ2Co OmkZ8pZBwWU',
+  'm9-c3': '',
+  'm9-c4': '8btWx3nvMcU',
+  'm9-c5': '',
+  'm10-c0': 'E4sl7wUlOew',
+  'm10-c1': 'PcZejBpu0C0',
+  'm10-c4': 't1Jgn77wHh4',
+  'm10-c5': 'UlweYbBqJ4Q',
+  'm11-c0': '-yHQREI4uhc',
+  'm11-c1': 'MEC4VTKPIxo Y3ix2TfXirk',
+  'm12-c1': '-s9bgklxh9I',
+  'm12-c2': 'GjvMVIjv-M4',
+  'm13-c0': 'rBzvRsGXLvY',
+  'm13-c1': 'b60C-9KzmYM',
+  'm13-c2': '3uXSk69mxdc',
+  'm13-c3': '',
+  'm13-c4': 'v2FxmIWLPDo',
+  'm13-c5': 'a5ey_sZyUfA',
+  'm13-c6': 'sW5oDaisNrk ehoPMxj7kRo xCRk7JXypmc Dt_L_HaJ4n0',
+  'm13-c7': 'L05kUL6PzgA djkVcR0qWiE lyfn7dvq5i8 cT8Q08vCJXc dcEmAsioUJk g9-54VwDYhI',
+  'm13-c8': 'vb07PgJEt30 WAo5yuYPQaI',
+  'm13-c9': 'Zd-5C_jF0jM',
+  'm13-c10': 'wlBZYoQvtfo',
+  'm13-c11': '_h1f4W63d7k',
+  'm13-c13': 'RZ3xM60Nvlg',
+  'm14-c0': 'y0U-TOlfli0',
+  'm14-c1': 'k7Wy9A0pZr4 54_BRUHpxc8',
+  'm14-c2': 'monPYyikUQA',
+  'm14-c3': 'JmAgg7cIlZo',
+  'm15-c0': '4DYlz3xOYAM',
+  'm15-c1': '9xPWApOb6go',
+  'm15-c2': 'N4XHDR4IUCw',
+  'm16-c0': '8tZNIu1-ddc',
+  'm16-c1': 'E8RJN-oxa_E',
+};
+// Ayıklanan derslere konan yeni videolar: [kimlik, ad].
+const REPLACEMENTS: Record<string, [string, string][]> = {
+  'm0-c7': [['AbLtg-AS7Vc', 'Cuma müezzinliği, uygulamalı anlatım']],
+  'm1-c0': [['4fggF6jIJgA', 'Hutbe okuma çalışması (diksiyon)']],
+  'm1-c1': [['ySqXrGVLPr0', 'Cuma hutbesi nasıl okunur']],
+  'm1-c3': [['SJoDuMQI5Fc', 'Hutbe basamak duaları, 5 tekrar']],
+  'm1-c4': [['-SSjiWo_xW0', 'Basamak duaları: imam-hatip adayları için']],
+  'm1-c5': [['MvUObrW8MsI', 'Hutbe duaları 1, okuyarak öğren']],
+  'm1-c7': [['uq4iQ0kSsbk', 'İkinci hutbe duaları, 5 tekrar']],
+  'm1-c8': [['MHvpiDlUvD4', 'Ahzâb 56 tilâveti (Mustafa Üstübi)']],
+  'm1-c12': [['YKHYQi_NQGE', 'Uygulamalı hutbe duaları']],
+  'm1-c15': [['7gfmF5XjMKQ', 'Hutbede okunan Nahl 90']],
+  'm1-c17': [['wXY1aIz6_58', 'Bayram 1. ve 2. hutbe duaları']],
+  'm2-c1': [['jUNUjKXAmvQ', 'Cemaatle namazda imamın niyeti']],
+  'm3-c1': [['tVYyUIj2aAM', 'Teravih kaç rekâttır']],
+  'm3-c5': [['zGOSxgo8Eek', 'Hanefî ilmihali: teravih']],
+  'm5-c4': [['PPqrR6vIsiY', 'Diyafram nefesi, ses eğitimi']],
+  'm8-c2': [['ZG5DuqRDJlA', 'Erkek cenaze nasıl kefenlenir']],
+  'm9-c3': [['bnnRy8ZoII4', 'Kamet nasıl getirilir']],
+  'm9-c5': [['aDnuauYSm3k', 'Fatih Camii cuma müezzinliği']],
+  'm13-c3': [['nrgDsXFye-4', 'Mülk sûresi dersi (Fatih Çollak)']],
+  'm18-c13': [['4UH4taUolh4', 'Mübtedâ ve haber']],
+  'm18-c14': [['LGdfSr6pJl0', 'Fiil cümlesi']],
+  'm18-c15': [['eSKfCZZRCLs', 'Merfû, mansûb, mecrûr']],
+  'm18-c17': [['LGTvKn4NmYs', 'Âyet tahlili: Bakara 9']],
+  'm18-c18': [['-aQXAnMvQbQ', 'Şart edatları'], ['2g9ZFMufv-c', 'Olumsuzluk edatları']],
+};
+const WRITING: Record<string, string[]> = {
+  'm17-c1': ['ا ب ت','ج ح خ','س ش','ص ض','ع غ','ف ق ك','ل م ن','ه و ي'],
+  'm18-c0': ['ا ب ت ث','ج ح خ','د ذ ر ز','س ش ص ض','ط ظ ع غ','ف ق ك ل','م ن ه و ي'],
+  'm18-c1': ['كَتَبَ','قُلْ','رَبِّ','كِتَابٌ','مُسْلِمُونَ'],
+  'm19-c3': ['كاتب','مكتوب','علما','مكاتب'],
+  'm19-c4': ['اهل وقوف','دولت عليه','بى چاره','خوش آمدید'],
+  'm19-c8': ['معروض داركينه مدر','فرمان','مورخه','امضا'],
+};
+const shownVideos = new Set<string>();
+for (const m of MODULES) for (const c of m.cards) {
+  const kept = KEPT_VIDEOS[c.id]?.split(' ').filter(Boolean);
+  const added = (REPLACEMENTS[c.id] ?? []).map(([id, name]) => ({
+    name: `Video: ${name}`, url: `https://www.youtube-nocookie.com/embed/${id}`,
+    fallback: `https://www.youtube.com/watch?v=${id}`, video: true,
+  }));
+  const own = (c.media ?? []).filter((item) => !item.video || !kept || kept.some((id) => item.url.split('/').pop()!.startsWith(id)));
+  // Bir video bütün uygulamada yalnız bir derste görünür.
+  c.media = [...own, ...added].filter((item) => {
+    if (!item.video) return true;
+    const key = item.url.replace(/^.*\/embed\//, '');
+    if (shownVideos.has(key)) return false;
+    shownVideos.add(key);
+    return true;
+  });
+  if (WRITING[c.id]) c.writing = WRITING[c.id];
+}
